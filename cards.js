@@ -292,8 +292,7 @@ const TEXTS = [
       "Hard moments are part of being a person. Others feel this too.",
       "Rest a hand somewhere comforting, if you like.",
       "What would you say to a friend who felt this way?",
-      "Say it to yourself, out loud.",
-      "If that is too much, just think it.",
+      "Say that to yourself.",
     ],
   },
   {
