@@ -50,7 +50,7 @@ export const REFS = {
   'Not yet decided': [['Sextus Empiricus, Outlines of Pyrrhonism 1.26–29, in the Stanford Encyclopedia of Philosophy', 'https://plato.stanford.edu/entries/sextus-empiricus/']],
   'Glad for them': [['Brahmavihara (Wikipedia)', 'https://en.wikipedia.org/wiki/Brahmavihara']],
   'Just a thought': [['Levin, Hildebrandt, Lillis & Hayes 2012, Behavior Therapy', doi('10.1016/j.beth.2012.05.003')]],
-  'From a step back': [['Kross et al. 2014, Journal of Personality and Social Psychology', doi('10.1037/a0035173')]],
+  'From a friend’s perspective': [['Kross et al. 2014, Journal of Personality and Social Psychology', doi('10.1037/a0035173')]],
   'Tomorrow’s list': [['Scullin et al. 2018, Journal of Experimental Psychology: General', doi('10.1037/xge0000374')]],
   'Three good things': [['Seligman, Steen, Park & Peterson 2005, American Psychologist', doi('10.1037/0003-066X.60.5.410')]],
 

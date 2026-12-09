@@ -538,7 +538,7 @@ const QUESTIONS = [
     ],
   },
   {
-    title: "From a step back",
+    title: "From a friend’s perspective",
     hint: "self-distancing",
     more: "https://ggia.berkeley.edu/practice/gaining_perspective_on_negative_events",
     lead: "Is something from today still close to you?",

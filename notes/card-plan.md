@@ -105,7 +105,7 @@ Ratings describe the technique in trials, not one card. "Link" is the free page 
 |---|---|---|---|---|---|
 | P1 | Kind to yourself | text | Self-compassion break (Neff) | Moderate for 8-week programmes: anxiety d 0.49 over 9 studies (Kirby 2017); single break untested | ggia.berkeley.edu/practice/self_compassion_break |
 | P2 | Just a thought | questions | ACT cognitive defusion | Moderate, lab studies (Levin 2012, 66 studies) | contextualscience.org/cognitive_defusion_deliteralization |
-| P3 | From a step back | questions | Self-distancing (Kross) | Moderate, lab (Kross 2014, 7 studies, N 585); one later study found limited support | ggia.berkeley.edu/practice/gaining_perspective_on_negative_events |
+| P3 | From a friend’s perspective | questions | Self-distancing (Kross) | Moderate, lab (Kross 2014, 7 studies, N 585); one later study found limited support | ggia.berkeley.edu/practice/gaining_perspective_on_negative_events |
 | P4 | Worry can wait | practice | CBT worry postponement | Weak to moderate: one trial of 53 (McGowan & Behar); a later study did not replicate | NHS Every Mind Matters, "Tackling your worries" |
 | P5 | Tomorrow's list | questions | CBT for insomnia, constructive worry | Weak to moderate: 57 adults in a sleep lab fell asleep faster after writing a to-do list (Scullin 2018). The think-only form is untested | NHS Every Mind Matters, "How to fall asleep faster" |
 | P6 | Three good things | questions | Positive psychology | Moderate, small effects, written form over a week (Seligman 2005) | ggia.berkeley.edu/practice/three-good-things |
