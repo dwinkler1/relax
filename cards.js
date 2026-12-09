@@ -87,14 +87,31 @@ const TEXTS = [
 const LINE_GAP = 4200; // ms between lines, slower than reading speed on purpose
 const QUESTION_GAP = 7000; // questions get longer, so there is time to answer inwardly
 
-function text({ title, lines, hint = '' }, kicker = 'read slowly', gap = LINE_GAP) {
+const LEAD_HOLD = 9000; // ms the framing question stands alone before the rest begins
+
+// lead: an opening question that frames the card; ease: a line saying it is
+// fine if nothing comes up. Both appear before the numbered lines. more: a
+// page that explains the skill, opened from the footer.
+function text({ title, lines, hint = '', lead, ease, more }, kicker = 'read slowly', gap = LINE_GAP) {
+  const intro = lead ? [h('p', { class: 'lead' }, lead), h('p', { class: 'ease' }, ease)] : [];
   const ps = lines.map((l) => h('p', {}, l));
-  const el = shell({ kicker, title, hint }, h('div', { class: 'lines' }, ...ps));
+  const el = shell({ kicker, title, hint }, h('div', { class: 'lines' }, ...intro, ...ps));
+  if (more) {
+    el.querySelector('footer span').replaceChildren(hint + ' · ',
+      h('a', { href: more, target: '_blank', rel: 'noopener noreferrer' }, 'read about it'));
+  }
+  const all = [...intro, ...ps];
   let timers = [];
   return {
     el,
-    start() { timers = ps.map((p, i) => setTimeout(() => p.classList.add('on'), 900 + i * gap)); },
-    stop() { timers.forEach(clearTimeout); ps.forEach((p) => p.classList.remove('on')); },
+    start() {
+      const wait = intro.length ? LEAD_HOLD : 0;
+      timers = [
+        ...intro.map((p, i) => setTimeout(() => p.classList.add('on'), 900 + i * 3000)),
+        ...ps.map((p, i) => setTimeout(() => p.classList.add('on'), 900 + wait + i * gap)),
+      ];
+    },
+    stop() { timers.forEach(clearTimeout); all.forEach((p) => p.classList.remove('on')); },
   };
 }
 
@@ -104,30 +121,54 @@ function text({ title, lines, hint = '' }, kicker = 'read slowly', gap = LINE_GA
 // observe and describe, check the facts, wise mind) and cognitive behavioural
 // therapy (CBT: catching and reframing an automatic thought). Answered
 // silently; nothing is typed or stored.
+const NOTHING = 'If nothing comes up, that is fine. Rest here, or scroll on.';
+const DBT_SITE = 'https://dialecticalbehaviortherapy.com/mindfulness/';
+const NHS_CBT = 'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/';
+
 const QUESTIONS = [
-  { title: 'Name it', hint: 'from DBT: observe and describe', lines: [
-    'What am I feeling right now, in one word?',
-    'Where does it sit in my body?',
-    'If it had a weight or a temperature, what would it be?',
-    'Can I let it be there for three breaths without fixing it?'] },
-  { title: 'Check the facts', hint: 'from DBT: check the facts', lines: [
-    'What happened? Only what a camera would have seen.',
-    'What have I added to that?',
-    'Does the size of the feeling fit the facts?',
-    'What is the feeling urging me to do, and would that help?'] },
-  { title: 'Two voices and a third', hint: 'from DBT: wise mind', lines: [
-    'What does the feeling say?',
-    'What do the plain facts say?',
-    'What would the quiet part of me say, the part that has heard both?'] },
-  { title: 'The thought behind it', hint: 'from CBT: the thought record', lines: [
-    'What went through my mind just before the feeling grew?',
-    'Is that a fact, or a guess?',
-    'What would I say to a friend who thought this?',
-    'What is a kinder version that is still true?'] },
-  { title: 'What it wants', hint: 'from CBT: feelings as signals', lines: [
-    'What is this feeling trying to protect?',
-    'What do I need right now?',
-    'What is the smallest kind thing I can do about it tonight?'] },
+  { title: 'Name it', hint: 'DBT: describing emotions',
+    more: DBT_SITE + 'describe-your-emotions/',
+    lead: 'Is any feeling here with you right now, even a faint one?',
+    ease: 'Feeling nothing much is fine too. Then notice what calm or flat is like.',
+    lines: [
+      'What would I call it, in one word?',
+      'Where does it sit in my body?',
+      'If it had a weight or a temperature, what would it be?',
+      'Can I let it be there for three breaths without fixing it?'] },
+  { title: 'Check the facts', hint: 'DBT: emotion regulation',
+    more: 'https://en.wikipedia.org/wiki/Dialectical_behavior_therapy#Emotion_regulation',
+    lead: 'Is something from today still bothering you?',
+    ease: NOTHING,
+    lines: [
+      'What happened? Only what a camera would have seen.',
+      'What have I added to that?',
+      'Does the size of the feeling fit the facts?',
+      'What is the feeling urging me to do, and would that help?'] },
+  { title: 'Two voices and a third', hint: 'DBT: wise mind',
+    more: DBT_SITE + 'wise-mind/',
+    lead: 'Is there something you feel torn about?',
+    ease: NOTHING,
+    lines: [
+      'What does the feeling say?',
+      'What do the plain facts say?',
+      'What would the quiet part of me say, the part that has heard both?'] },
+  { title: 'The thought behind it', hint: 'CBT: thought record',
+    more: NHS_CBT + 'thought-record/',
+    lead: 'Did a difficult feeling catch you at some point today?',
+    ease: NOTHING,
+    lines: [
+      'What went through my mind just before the feeling grew?',
+      'Is that a fact, or a guess?',
+      'What would I say to a friend who thought this?',
+      'What is a kinder version that is still true?'] },
+  { title: 'What it wants', hint: 'CBT: reframing thoughts',
+    more: NHS_CBT + 'reframing-unhelpful-thoughts/',
+    lead: 'Is there a feeling you have been pushing away lately?',
+    ease: NOTHING,
+    lines: [
+      'What is this feeling trying to protect?',
+      'What do I need right now?',
+      'What is the smallest kind thing I can do about it tonight?'] },
 ];
 
 // ---------- resilience: a Stoic practice a day ----------
