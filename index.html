@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dusk</title>
+  <meta name="description" content="A short, slow feed of meditations and quiet games that ends.">
+  <meta name="theme-color" content="#f6e7d3">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="feed"><div id="track"></div></main>
+
+  <button id="sound" type="button" aria-pressed="false" aria-label="Soft sound">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 10v4h3l4 3.5v-11L7 10H4z"/>
+      <path class="wave" d="M15 9.5a3.5 3.5 0 0 1 0 5"/>
+      <path class="wave" d="M17.5 7a7 7 0 0 1 0 10"/>
+    </svg>
+  </button>
+
+  <nav id="dots" aria-hidden="true"></nav>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

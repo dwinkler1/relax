@@ -1,0 +1,31 @@
+// Offline support. Bump CACHE when the file list changes so old caches are dropped.
+const CACHE = 'dusk-v1';
+const ASSETS = [
+  './', 'index.html', 'styles.css', 'app.js', 'dom.js', 'cards.js', 'games.js', 'audio.js',
+  'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+// Stale-while-revalidate: answer from the cache at once, refresh it in the
+// background, so an edit shows up on the second load without a version bump.
+self.addEventListener('fetch', (e) => {
+  const { request } = e;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(CACHE).then(async (cache) => {
+    const hit = await cache.match(request);
+    const fresh = fetch(request).then((res) => {
+      if (res.ok) cache.put(request, res.clone());
+      return res;
+    }).catch(() => hit);
+    return hit || fresh;
+  }));
+});
