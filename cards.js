@@ -541,7 +541,7 @@ const QUESTIONS = [
     title: "From a friend’s perspective",
     hint: "self-distancing",
     more: "https://ggia.berkeley.edu/practice/gaining_perspective_on_negative_events",
-    lead: "Is something from today still close to you?",
+    lead: "Is today still weighing on you?",
     ease: NOTHING,
     lines: [
       "Using my own name: what is this person upset about?",
