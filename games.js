@@ -1069,25 +1069,25 @@ function noting(env) {
 // drawn for the darker sky in the middle of it.
 const DEFS = {
   pond: [{ title: 'Still water', hint: 'touch the water' }, pond],
-  sand: [{ title: 'Sand garden', hint: 'drag to rake; the wind smooths it', early: true }, sand],
+  sand: [{ title: 'Sand garden', hint: 'drag to rake the sand. the lines slowly fade', early: true }, sand],
   lanterns: [{ title: 'Lanterns', hint: 'tap to let one go', clear: true }, lanterns],
   bubbles: [{ title: 'Bubbles', hint: 'pop one, or don’t', early: true }, bubbles],
-  petals: [{ title: 'Mirror petals', hint: 'draw anywhere; it mirrors', early: true }, petals],
-  grass: [{ title: 'Wind grass', hint: 'brush the grass like wind', early: true }, grass],
+  petals: [{ title: 'Mirror petals', hint: 'draw a line and watch it repeat around the centre', early: true }, petals],
+  grass: [{ title: 'Wind grass', hint: 'drag gently across the grass', early: true }, grass],
   cairn: [{ title: 'Cairn', hint: 'tap to set a stone', early: true }, cairn],
   tide: [{ title: 'Tide', hint: 'breathe in as the water rises' }, tide],
-  fireflies: [{ title: 'Fireflies', hint: 'rest a finger and stay still', clear: true }, fireflies],
-  embers: [{ title: 'Embers', hint: 'hold near the embers to warm them' }, embers],
+  fireflies: [{ title: 'Fireflies', hint: 'rest a finger on the screen and watch the fireflies gather', clear: true }, fireflies],
+  embers: [{ title: 'Embers', hint: 'press and hold near the embers to make them glow' }, embers],
   constellation: [{ title: 'Constellation', hint: 'touch stars to join them', clear: true }, constellation],
   lightsOut: [{ title: 'Lights out', hint: 'touch a window to dim it' }, lightsOut],
-  branch: [{ title: 'Branch', hint: 'hold to grow; let go to rest', early: true }, branch],
+  branch: [{ title: 'Branch', hint: 'press and hold to grow the branch. lift your finger to pause', early: true }, branch],
   bowl: [{ title: 'Singing bowl', hint: 'circle the rim, slowly' }, bowl],
   candle: [{ title: 'Candle', hint: 'watch it burn down' }, candle],
-  water: [{ title: 'Like water', hint: 'place stones; the water finds a way · after the Tao Te Ching', early: true, high: true,
+  water: [{ title: 'Like water', hint: 'tap the stream to place a stone · after the Tao Te Ching', early: true, high: true,
     lines: ['Water does not argue with the stone.', 'It goes around, and keeps going.'] }, water],
   kintsugi: [{ title: 'Mend with gold', hint: 'trace the cracks slowly · kintsugi, a Japanese repair craft', early: true, high: true,
     lines: ['This bowl broke. It happens to bowls.', 'The mend is not hidden. It becomes part of the bowl.'] }, kintsugi],
-  noting: [{ title: 'Name and let pass', hint: 'touch a thought to name it · from Burmese insight meditation' }, noting],
+  noting: [{ title: 'Name and let pass', hint: 'tap a drifting glow to reveal a word, then watch it fade · from Burmese insight meditation' }, noting],
 };
 
 // One entry per game: its title and hint for the index pages, early for the

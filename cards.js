@@ -19,18 +19,18 @@ const SKIP_HOLD = "skip the hold if it is uncomfortable";
 const BREATHS = {
   box: {
     title: "Box breath",
-    intro: "four counts each side",
+    intro: "breathe in, hold, breathe out, and pause, each for four counts",
     hint: SKIP_HOLD,
     phases: [
       ["breathe in", 4, SMALL, 1],
       ["hold", 4, 1, 1],
       ["breathe out", 4, 1, SMALL],
-      ["rest", 4, SMALL, SMALL],
+      ["pause", 4, SMALL, SMALL],
     ],
   },
   even: {
     title: "Even breath",
-    intro: "five in, five out",
+    intro: "breathe in for five counts and out for five",
     phases: [
       ["breathe in", 5, SMALL, 1],
       ["breathe out", 5, 1, SMALL],
@@ -38,7 +38,7 @@ const BREATHS = {
   },
   sigh: {
     title: "Double-inhale sigh",
-    intro: "two breaths in, one long breath out",
+    intro: "breathe in, take a little more air, then breathe out slowly",
     hint: "keep it gentle · if you feel light-headed, breathe normally",
     phases: [
       ["breathe in", 3, SMALL, 0.88],
@@ -54,7 +54,7 @@ const BREATHS = {
     air: false,
     lead: 2,
     intro: "tense for five seconds, then let go",
-    hint: "about half strength · skip any part that hurts",
+    hint: "use about half your strength. skip any movement that hurts",
     phases: [
       ["make two fists", 1, 1, 1],
       ["make two fists", 5, 1, 0.6],
@@ -69,7 +69,7 @@ const BREATHS = {
   },
   long: {
     title: "Long exhale",
-    intro: "four in, six out",
+    intro: "breathe in for four counts and out for six",
     phases: [
       ["breathe in", 4, SMALL, 1],
       ["let it go", 6, 1, SMALL],
@@ -77,7 +77,7 @@ const BREATHS = {
   },
   478: {
     title: "Four, seven, eight",
-    intro: "in four, hold seven, out eight",
+    intro: "breathe in for four counts, hold for seven, then breathe out for eight",
     hint: SKIP_HOLD,
     phases: [
       ["breathe in", 4, SMALL, 1],
@@ -88,7 +88,7 @@ const BREATHS = {
   hum: {
     title: "Hum along",
     hum: true,
-    intro: "breathe in, then hum the breath out",
+    intro: "breathe in, then hum as you breathe out",
     hint: "hum only as long as is comfortable",
     phases: [
       ["in through the nose", 4, SMALL, 1],
@@ -97,7 +97,7 @@ const BREATHS = {
   },
   kindness: {
     title: "Widening kindness",
-    intro: "one wish with each breath",
+    intro: "read one wish as you breathe in and out",
     hint: "loving-kindness (metta), a Buddhist practice",
     phases: [
       ["breathe in", 4, SMALL, 1],
@@ -196,8 +196,8 @@ const TEXTS = [
     title: "Arrive",
     lines: [
       "You don’t have to catch up on anything here.",
-      "Feel the weight of the phone in your hand.",
-      "Now the weight of the hand itself.",
+      "Notice where your hands are resting.",
+      "Feel the weight of your hands.",
       "Let your shoulders drop a little.",
       "That is enough for this minute.",
     ],
@@ -207,7 +207,7 @@ const TEXTS = [
     lines: [
       "Find one thing you can see that is not a screen.",
       "One sound, near or far.",
-      "One place where your body rests on something soft.",
+      "Notice one place where your body is supported.",
       "One slow breath through the nose.",
       "You are here. That is the whole task.",
     ],
@@ -217,8 +217,8 @@ const TEXTS = [
     lines: [
       "Unclench your jaw.",
       "Let your tongue rest.",
-      "Loosen the space between your eyebrows.",
-      "Let your belly be round.",
+      "Let your brow relax.",
+      "Let your belly soften.",
       "Nothing needs holding right now.",
     ],
   },
@@ -244,32 +244,32 @@ const TEXTS = [
     title: "Only this hour",
     hint: "after Marcus Aurelius",
     lines: [
-      "Your mind is carrying the whole week at once.",
-      "Put it down.",
-      "Ask only: what, in this hour, can I not bear?",
-      "Often the answer is nothing.",
-      "The rest has not arrived.",
+      "Is the whole week on your mind?",
+      "Come back to this hour.",
+      "What feels hard about it?",
+      "Take a breath here.",
+      "The rest can wait.",
     ],
   },
   {
     title: "The quiet place",
     hint: "after Marcus Aurelius",
     lines: [
-      "People look for peace at the sea, or in the hills.",
-      "You carry a quieter place than those.",
-      "It is the part of you that watches and chooses.",
-      "Little reaches it without your leave.",
-      "You can go there now.",
+      "People look for peace by the sea or in the hills.",
+      "You can take a quiet moment right where you are.",
+      "Notice what’s on your mind.",
+      "Let your attention settle where it feels comfortable.",
+      "You can stay here for a breath.",
     ],
   },
   {
     title: "The second arrow",
     hint: "from an early Buddhist teaching, the Sallatha Sutta",
     lines: [
-      "Something hurt today. That was the first arrow.",
-      "The second is what we add: the replaying, the blame, the why me.",
-      "The first one you could not dodge.",
-      "The second you can set down, at least for tonight.",
+      "If something hurt, that’s the first arrow.",
+      "Sometimes replaying it hurts too.",
+      "That’s the second arrow.",
+      "You can pause and take a breath.",
     ],
   },
   {
@@ -280,7 +280,7 @@ const TEXTS = [
       "If it is empty, you push off and carry on.",
       "If someone is in it, you shout.",
       "The bump was the same.",
-      "Cross tomorrow a little emptier yourself.",
+      "Tomorrow, try letting a small annoyance pass.",
     ],
   },
   {
@@ -300,8 +300,8 @@ const TEXTS = [
     hint: "urge surfing",
     more: "https://healthy.kaiserpermanente.org/health-wellness/health-encyclopedia/he.learning-about-urge-surfing.aco0045",
     lines: [
-      "There may be a pull right now, to check something or scroll on.",
-      "Where do you feel it in your body?",
+      "Maybe you feel like checking a message or scrolling a little more.",
+      "Where do you notice that urge in your body?",
       "An urge rises like a wave, peaks, and passes.",
       "You do not have to fight it or obey it. Just watch it move.",
     ],
@@ -408,7 +408,7 @@ const QUESTIONS = [
     hint: "DBT: describing emotions",
     more: DBT_SITE + "describe-your-emotions/",
     lead: "Is any feeling here with you right now, even a faint one?",
-    ease: "Feeling nothing much is fine too. Then notice what calm or flat is like.",
+    ease: "If no feeling stands out, you can rest here.",
     lines: [
       "What would I call it, in one word?",
       "Where does it sit in my body?",
@@ -424,8 +424,8 @@ const QUESTIONS = [
     ease: NOTHING,
     lines: [
       "What happened? Only what a camera would have seen.",
-      "What have I added to that?",
-      "Does the size of the feeling fit the facts?",
+      "What am I guessing?",
+      "How do I feel when I stick to what I know?",
       "What is the feeling urging me to do, and would that help?",
     ],
   },
@@ -438,7 +438,7 @@ const QUESTIONS = [
     lines: [
       "What does the feeling say?",
       "What do the plain facts say?",
-      "What would the quiet part of me say, the part that has heard both?",
+      "What feels right when I consider both what I feel and what I know?",
     ],
   },
   {
@@ -461,9 +461,9 @@ const QUESTIONS = [
     lead: "Is there a feeling you have been pushing away lately?",
     ease: NOTHING,
     lines: [
-      "What is this feeling trying to protect?",
-      "What do I need right now?",
-      "What is the smallest kind thing I can do about it tonight?",
+      "Might this feeling point to something I need?",
+      "What would feel helpful right now?",
+      "What’s one kind thing I could do for myself?",
     ],
   },
   {
@@ -474,7 +474,7 @@ const QUESTIONS = [
     lines: [
       "Is this happening now, or only expected?",
       "What is my actual evidence it will happen?",
-      "If it is uncertain, which reading is kinder?",
+      "Is there another way this could go?",
       "Can it wait until morning?",
     ],
   },
@@ -487,7 +487,7 @@ const QUESTIONS = [
       "Who near me is patient?",
       "Who is generous without making a show of it?",
       "Who keeps going quietly?",
-      "Which of these could I borrow tomorrow?",
+      "Which of those qualities could I practise tomorrow?",
     ],
   },
   {
@@ -498,7 +498,7 @@ const QUESTIONS = [
     lines: [
       "What did I want that I truly needed?",
       "What was pleasant, but fine to go without?",
-      "Which want has no finish line, however much I get?",
+      "What do I keep wanting more of?",
       "What do I already have tonight that is enough?",
     ],
   },
@@ -509,14 +509,14 @@ const QUESTIONS = [
     ease: NOTHING,
     lines: [
       "What am I sure of that I cannot really know?",
-      "What would the opposite case sound like?",
+      "What’s another way to look at it?",
       "Could I leave this one open until morning?",
     ],
   },
   {
     title: "Glad for them",
     hint: "mudita, a Buddhist word for joy in others’ joy",
-    lead: "Did someone you know have something go well lately?",
+    lead: "Has anything good happened lately to someone you know?",
     ease: NOTHING,
     lines: [
       "Can I picture their face when it happened?",
@@ -532,7 +532,7 @@ const QUESTIONS = [
     ease: NOTHING,
     lines: [
       "Can I put “I’m having the thought that” in front of it?",
-      "Does it feel any different said that way?",
+      "Does the thought feel different when I say it that way?",
       "Is this thought useful tonight, whether or not it is true?",
       "Could I let it sit there without answering it?",
     ],
@@ -544,22 +544,22 @@ const QUESTIONS = [
     lead: "Is today still weighing on you?",
     ease: NOTHING,
     lines: [
-      "Using my own name: what is this person upset about?",
+      "Use your own name. ‘What’s bothering Sam?’",
       "What would I tell them if they were a friend?",
-      "How might they see tonight a year from now?",
+      "How might it feel to them in a year?",
     ],
   },
   {
     title: "Tomorrow’s list",
     hint: "CBT: write it down",
     more: "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/how-to-fall-asleep-faster-and-sleep-better/",
-    lead: "Is anything still open from today?",
+    lead: "Is anything unfinished still on your mind?",
     ease: NOTHING,
     lines: [
       "Which one thing is my mind most afraid of forgetting?",
       "What is the very first step, small enough to do tomorrow?",
-      "When tomorrow will I do it?",
-      "Can the rest wait for paper in the morning?",
+      "When could I take that first step?",
+      "Can I write down the rest later?",
     ],
   },
   {
@@ -598,9 +598,9 @@ const STOIC = [
     hint: "after Epictetus",
     lines: [
       "A feeling arrives before you have decided anything.",
-      "Between the feeling and your reply there is a gap. This gap is yours.",
-      "Recall one moment today when you could have used it.",
-      "Tomorrow: once, wait a full breath, notice the gap, then respond.",
+      "You can take one breath before you respond.",
+      "Think of one moment today when a breath might have helped.",
+      "Tomorrow, try taking that breath once.",
     ],
   },
   {
@@ -609,8 +609,8 @@ const STOIC = [
     lines: [
       "Picture one small thing that could go wrong tomorrow.",
       "Now watch yourself meet it calmly.",
-      "Most of what we dread never comes. What does come, you will have met before already.",
-      "Tomorrow: if it happens, remember you have been here before.",
+      "Keep it to one simple response.",
+      "Tomorrow, if it happens, remember how you pictured handling it.",
     ],
   },
   {
@@ -619,7 +619,7 @@ const STOIC = [
     lines: [
       "See this room from the ceiling. Then the street. Then the whole town.",
       "Keep rising until the coast is a line and the houses are dust.",
-      "Your trouble is down there. It is real, but it is small.",
+      "Notice what else is in view.",
       "Tomorrow: when the day crowds in, rise once to this height.",
     ],
   },
@@ -628,9 +628,9 @@ const STOIC = [
     hint: "after Epictetus",
     lines: [
       "Think of someone or something you would miss.",
-      "It was never owned, only lent, and it is here tonight.",
-      "Enjoy it.",
-      "Tomorrow: look at it once as if for the first time.",
+      "Whoever or whatever came to mind is part of your life right now.",
+      "Take a moment to appreciate who or what came to mind.",
+      "Tomorrow, look for one detail you might usually miss.",
     ],
   },
   {
@@ -639,7 +639,7 @@ const STOIC = [
     lines: [
       "Comfort you can do without cannot be taken from you.",
       "Choose one small discomfort for tomorrow: a cool end to the shower, the stairs, an hour without the phone.",
-      "While it lasts, notice that you are fine.",
+      "Notice how the small change feels.",
       "Tomorrow: do it once, on purpose.",
     ],
   },
@@ -650,14 +650,14 @@ const STOIC = [
       "What did I do well today?",
       "Where did I lose my calm?",
       "What would I do differently?",
-      "Now close the account without scolding, and rest.",
+      "That’s enough looking back for now. You can rest.",
     ],
   },
   {
     title: "If nothing prevents",
     hint: "after Seneca",
     lines: [
-      "Every plan has a quiet second half: if nothing prevents it.",
+      "Make a plan and leave room for it to change.",
       "You choose the aim and the effort. The outcome is not up to you.",
       "A change of plan is just a change. No judgment required.",
       "Tomorrow: pick one plan and add, under your breath, “if nothing prevents it.”",
@@ -669,7 +669,7 @@ const STOIC = [
     lines: [
       "The thing you crave or dread has a plain description.",
       "A message is words on glass. A meeting is people talking in a room.",
-      "Described plainly, things take up the room they deserve.",
+      "Describe what happened in a few everyday words.",
       "Tomorrow: when something looms large, describe it in the plainest words you can.",
     ],
   },
@@ -679,8 +679,8 @@ const STOIC = [
     lines: [
       "Something stood in your way today.",
       "A fire does not go around what is thrown on it. It burns it and grows.",
-      "The delay asks for patience. The hard person asks for fairness.",
-      "Tomorrow: when you are blocked, ask what the block is asking you to practise.",
+      "A delay calls for patience. A dispute calls for fairness.",
+      "If you get stuck tomorrow, pause before you respond.",
     ],
   },
   {
@@ -689,7 +689,7 @@ const STOIC = [
     lines: [
       "Picture yourself at the centre of rings: family, friends, neighbours, strangers, everyone.",
       "Care fades as the rings widen. That is ordinary.",
-      "The practice is to pull each ring one step closer.",
+      "Imagine caring for people a little farther out.",
       "Tomorrow: treat one stranger as you would a neighbour.",
     ],
   },
@@ -707,7 +707,7 @@ const PRACTICES = [
       "This evening has never happened before.",
       "Tea hosts in Japan prepare each gathering as if it were the only one.",
       "It will not come again in quite this way, and it is here now.",
-      "Tomorrow: treat one ordinary meeting as if it will not come round again.",
+      "Tomorrow, give one ordinary conversation your full attention.",
     ],
   },
   {
@@ -718,7 +718,7 @@ const PRACTICES = [
       "Worries feel urgent in the moment. Most of them can wait.",
       "You do not have to solve this one now.",
       "Tell it: not now, I will come back to you.",
-      "Tomorrow: pick fifteen minutes in the day to worry on purpose, well before bed.",
+      "Tomorrow, give that worry fifteen minutes, well before bed.",
     ],
   },
   {
@@ -728,7 +728,7 @@ const PRACTICES = [
     lines: [
       "Staying up later than you meant to is common. It is not a character flaw.",
       "A plan works better than a promise when it names the moment.",
-      "Pick your moment: after brushing your teeth, or when the clock shows a time.",
+      "Pick a time, or use the moment you finish brushing your teeth.",
       "Tomorrow: when that moment comes, the phone goes on the charger, away from the bed.",
     ],
   },
@@ -795,19 +795,19 @@ const FAR = {
   hint: "the sound comes back when you scroll on",
   make: farthest,
   lines: [
-    "Dusk is going quiet for a minute.",
-    "Listen past the room. What is the farthest sound you can hear?",
+    "Dusk’s background sound fades while you’re here.",
+    "What’s the farthest sound you can hear?",
     "Now the nearest one.",
     "No need to name them.",
   ],
 };
 const BELL = {
   title: "Follow it down",
-  hint: "tap the circle when the bell is gone",
+  hint: "tap the circle after the bell fades",
   make: bell,
   lines: [
-    "One bell. Follow it until it is gone.",
-    "Tap the moment you can no longer hear it.",
+    "Listen as the bell fades.",
+    "When the sound has faded, tap the circle if you like.",
   ],
 };
 const SPACE = {
@@ -815,14 +815,14 @@ const SPACE = {
   hint: "ma: Japanese for the gap between things",
   make: space,
   lines: [
-    "Listen for the gap between the notes.",
-    "The silence is part of the music, not a wait for more.",
-    "Leave a little space before the next thing.",
+    "Listen as each note fades.",
+    "Notice the quiet that follows.",
+    "Stay with it until the next note.",
   ],
 };
 const NOTES = {
   title: "Five notes",
-  hint: "none of them can sound wrong · play slowly",
+  hint: "tap a band or glide across the bands to play",
   make: fiveNotes,
 };
 const HEART = {
@@ -1133,7 +1133,7 @@ function arrival() {
     h(
       "footer",
       {},
-      h("span", {}, "scroll slowly"),
+      h("span", {}, "swipe up, scroll, or tap the arrow when you’re ready"),
       h(
         "button",
         {
@@ -1164,7 +1164,7 @@ function ending(restart) {
         h(
           "p",
           {},
-          "The feed is over. Put the phone down and keep the quiet a little longer.",
+          "You can step away from the screen and enjoy the quiet a little longer.",
         ),
       ),
     ),
