@@ -16,12 +16,26 @@ const SKY = [
   { bg1: '#2a2740', bg2: '#1b1a2c', ink: '#ece2dc', accent: '#e3b88f' },
 ];
 
+// How bright the stars behind the cards are under each sky colour, 0..1:
+// none in the afternoon, a few at sunset, all of them at night.
+const STARS = [0, 0, 0, 0.15, 0.45, 0.65, 0.85, 1];
+
 const root = document.documentElement;
 const feed = document.getElementById('feed');
 const track = document.getElementById('track');
 const dots = document.getElementById('dots');
 const soundBtn = document.getElementById('sound');
 const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+// Seventy stars at fixed random places, denser toward the top of the screen.
+// Each glows and dims at its own pace (4 to 9 s); styles.css holds the rest.
+document.getElementById('stars').append(...Array.from({ length: 70 }, () => {
+  const s = document.createElement('i');
+  const size = 1 + Math.random() * 1.8;
+  s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() ** 1.6 * 100}%;width:${size}px;height:${size}px;`
+    + `animation-duration:${4 + Math.random() * 5}s;animation-delay:${-Math.random() * 9}s`;
+  return s;
+}));
 
 const moveMs = () => parseFloat(getComputedStyle(root).getPropertyValue('--move')) || 1300;
 
@@ -37,6 +51,7 @@ function show(i) {
   index = i;
   const card = cards[i];
   for (const [k, v] of Object.entries(card.pal)) root.style.setProperty(`--${k}`, v);
+  root.style.setProperty('--stars', STARS[SKY.indexOf(card.pal)] ?? 0);
   themeMeta.content = card.pal.bg1;
   cards.forEach((c, j) => c.el.classList.toggle('active', j === i));
   [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
