@@ -18,7 +18,7 @@ function head(title, intro, other) {
 function cardsPage() {
   const total = CATALOG.reduce((n, g) => n + g.cards.length, 0);
   head('All cards',
-    `${total} cards in ${CATALOG.length} groups. A session draws one or two from each group.`,
+    `${total} cards in ${CATALOG.length} groups. A session shows seven of them.`,
     h('a', { href: 'references.html' }, 'References'));
   for (const { group, cards, ordered } of CATALOG) {
     main.append(h('h2', {}, `${group} · ${cards.length}`),

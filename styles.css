@@ -158,6 +158,44 @@ body {
   transform: scale(0.55);
 }
 .phase { font-family: var(--serif); font-size: 1.5rem; min-height: 2rem; }
+.say {
+  margin: -0.75rem 0 0;
+  max-width: 19rem;
+  min-height: 3.2em;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0.85;
+}
+
+/* ---------- listening and body cards ---------- */
+
+/* Text or a button laid over a canvas; touches pass through to the canvas. */
+.over {
+  position: absolute;
+  inset: 0;
+  place-content: center;
+  justify-items: center;
+  padding: 1.5rem;
+  pointer-events: none;
+}
+.over.low { display: grid; place-content: end center; }
+.over button { pointer-events: auto; }
+.lines .pill { justify-self: center; }
+.tone-dot, .bell {
+  justify-self: center;
+  width: 5rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    color-mix(in srgb, #fff 45%, var(--accent)),
+    color-mix(in srgb, var(--accent) 60%, transparent) 70%);
+  opacity: 0.15;
+}
+.bell { width: 7rem; cursor: pointer; }
 
 /* ---------- text meditation ---------- */
 

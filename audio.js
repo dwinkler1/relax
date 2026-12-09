@@ -1,16 +1,23 @@
-// Generated ambient sound: a quiet mid-range pad and a soft band of filtered
-// noise. No audio files. Off until the user turns it on, which also satisfies
+// Generated ambient sound: a synthesised brook over a quiet pad, with a sparse
+// chime. No audio files. Off until the user turns it on, which also satisfies
 // browser autoplay rules.
 //
-// Nothing here plays below about 200 Hz. An earlier version used a 110 Hz
-// drone and looped brown noise, whose sub-bass and loop seam crackled on
-// laptop speakers.
+// Nothing here plays below about 290 Hz, because phone speakers carry little
+// under 300 Hz. An earlier version used a 110 Hz drone and looped brown noise,
+// whose sub-bass and loop seam crackled on laptop speakers.
 
-let ctx, master;
+let ctx, master, parts;
 let on = false;
+let holds = 0; // cards currently asking for the ambient bed to be silent
+let horizon = 0; // audio time up to which brook bubbles are already scheduled
+let ticker, chimeTimer;
+let humWanted = false, humOsc, humGain;
 
-const PAD = [220, 277.18, 329.63, 440]; // A major triad, A3 upward
-const PLUCK = [220, 246.94, 277.18, 329.63, 369.99, 440]; // A major pentatonic
+const PAD = [293.66, 440, 587.33, 659.25]; // D4, A4, D5, E5
+// D major pentatonic over two octaves: any two of these sound consonant.
+const SCALE = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880, 987.77];
+
+const rand = (a, b) => a + Math.random() * (b - a);
 
 function lfo(ac, target, rate, depth) {
   const osc = ac.createOscillator();
@@ -21,33 +28,78 @@ function lfo(ac, target, rate, depth) {
   osc.start();
 }
 
-// Builds the ambient graph on any audio context and returns its master gain,
-// so the same graph can be rendered offline to measure its level.
+function filter(ac, type, freq, q) {
+  const f = ac.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  if (q) f.Q.value = q;
+  return f;
+}
+
+// One sine note with a soft attack and a long tail.
+function ping(ac, dest, t, freq, peak, decay, attack = 0.06) {
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(peak, t + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+  osc.connect(gain).connect(dest);
+  osc.start(t);
+  osc.stop(t + decay + 0.1);
+}
+
+// A brook's "bubbles": short quiet sines that rise in pitch. Their density
+// drifts, so the water comes in runs with lulls between them. The 20 ms attack
+// keeps each one from clicking.
+export function babble(ac, dest, from, to) {
+  let t = from;
+  for (;;) {
+    const rate = 1.5 + 4.5 * (0.5 + 0.5 * Math.sin(t * 0.55)); // bubbles a second
+    t += -Math.log(1 - Math.random()) / rate;
+    if (t >= to) return;
+    const f = rand(450, 1000);
+    const dur = rand(0.09, 0.2);
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.frequency.setValueAtTime(f, t);
+    osc.frequency.exponentialRampToValueAtTime(f * rand(1.3, 1.7), t + dur);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(rand(0.003, 0.009), t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(dest);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+}
+
+// Builds the sound graph on any audio context, so the same graph can be
+// rendered offline to measure its level. Returns:
+//   master  overall gain, 0 until the sound is turned on
+//   bed     the ambient layers; cards can silence it and keep their own notes
+//   soft    where brook bubbles are sent
+//   air     gain of a noise band the breathing card swells with each breath
 export function graph(ac) {
   const out = ac.createGain();
   out.gain.value = 0;
-  const guard = ac.createBiquadFilter(); // keeps stray low end away from small speakers
-  guard.type = 'highpass';
-  guard.frequency.value = 120;
-  out.connect(guard).connect(ac.destination);
+  out.connect(filter(ac, 'highpass', 120)).connect(ac.destination); // keeps stray low end away from small speakers
+  const bed = ac.createGain();
+  bed.connect(out);
 
-  const warm = ac.createBiquadFilter();
-  warm.type = 'lowpass';
-  warm.frequency.value = 700;
-  warm.connect(out);
+  const warm = filter(ac, 'lowpass', 1400);
+  warm.connect(bed);
   PAD.forEach((f, i) => {
     const osc = ac.createOscillator();
     const gain = ac.createGain();
     osc.frequency.value = f;
     osc.detune.value = (i % 2 ? 3 : -3);
-    gain.gain.value = i === 3 ? 0.012 : 0.03;
+    gain.gain.value = [0.02, 0.02, 0.01, 0.006][i];
     lfo(ac, gain.gain, 0.03 + i * 0.013, gain.gain.value * 0.6); // each voice swells at its own pace
     osc.connect(gain).connect(warm);
     osc.start();
   });
 
-  // White noise has no memory, so its loop point is inaudible; the filters
-  // shape it into a soft hush between 300 and 900 Hz that rises and falls.
+  // White noise has no memory, so its loop point is inaudible.
   const len = ac.sampleRate * 6;
   const buf = ac.createBuffer(1, len, ac.sampleRate);
   const data = buf.getChannelData(0);
@@ -55,55 +107,129 @@ export function graph(ac) {
   const noise = ac.createBufferSource();
   noise.buffer = buf;
   noise.loop = true;
-  const high = ac.createBiquadFilter();
-  high.type = 'highpass';
-  high.frequency.value = 300;
-  const low = ac.createBiquadFilter();
-  low.type = 'lowpass';
-  low.frequency.value = 900;
-  const hush = ac.createGain();
-  hush.gain.value = 0.03;
-  lfo(ac, hush.gain, 0.06, 0.02);
-  noise.connect(high).connect(low).connect(hush).connect(out);
   noise.start();
-  return out;
+  const band = (gain, rate, depth, ...filters) => {
+    const g = ac.createGain();
+    g.gain.value = gain;
+    if (rate) lfo(ac, g.gain, rate, depth);
+    filters.reduce((node, f) => node.connect(f), noise).connect(g).connect(bed);
+    return g;
+  };
+  band(0.022, 0.07, 0.008, filter(ac, 'highpass', 500), filter(ac, 'lowpass', 2400)); // the body of the water
+  band(0.005, 0.19, 0.003, filter(ac, 'bandpass', 3200, 0.8)); // a thinner trickle above it
+  const air = band(0, 0, 0, filter(ac, 'highpass', 300), filter(ac, 'lowpass', 900));
+
+  const soft = filter(ac, 'lowpass', 1800);
+  soft.connect(bed);
+  return { master: out, bed, soft, air: air.gain };
 }
 
 function build() {
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  master = graph(ctx);
+  parts = graph(ctx);
+  master = parts.master;
+  if (holds) parts.bed.gain.value = 0;
+}
+
+function ramp(param, value, secs) {
+  const t = ctx.currentTime;
+  param.cancelScheduledValues(t);
+  param.setValueAtTime(param.value, t);
+  param.linearRampToValueAtTime(value, t + secs);
+}
+
+// Bubbles are scheduled about 1.6 s ahead and topped up from a timer, so a
+// throttled background tab leaves a gap in the water, not a glitch.
+function topUp() {
+  const now = ctx.currentTime;
+  const from = Math.max(horizon, now + 0.05);
+  const to = now + 1.6;
+  if (to > from) { babble(ctx, parts.soft, from, to); horizon = to; }
+}
+
+// A single quiet note at random gaps averaging 7 s.
+function chime() {
+  if (!holds) ping(ctx, parts.bed, ctx.currentTime + 0.05, SCALE[Math.floor(rand(3, 9))], 0.022, 4);
+  chimeTimer = setTimeout(chime, rand(3000, 11000));
+}
+
+function applyHum() {
+  const should = on && humWanted;
+  if (should && !humOsc) {
+    humOsc = ctx.createOscillator();
+    humGain = ctx.createGain();
+    humOsc.frequency.value = 329.63; // E4, a note of the pad's chord
+    humGain.gain.value = 0;
+    humOsc.connect(humGain).connect(master);
+    humOsc.start();
+    ramp(humGain.gain, 0.035, 2);
+  } else if (!should && humOsc) {
+    ramp(humGain.gain, 0, 1.5);
+    humOsc.stop(ctx.currentTime + 1.6);
+    humOsc = null;
+  }
 }
 
 export const sound = {
   get on() { return on; },
+  scale: SCALE,
 
   toggle() {
     if (!ctx) build();
     on = !on;
-    const t = ctx.currentTime;
-    master.gain.cancelScheduledValues(t);
-    master.gain.setValueAtTime(master.gain.value, t);
+    clearInterval(ticker);
+    clearTimeout(chimeTimer);
     if (on) {
       ctx.resume();
-      master.gain.linearRampToValueAtTime(0.5, t + 4);
+      ramp(master.gain, 0.5, 4);
+      topUp();
+      ticker = setInterval(topUp, 700);
+      chimeTimer = setTimeout(chime, rand(3000, 11000));
     } else {
-      master.gain.linearRampToValueAtTime(0, t + 1.5);
+      ramp(master.gain, 0, 1.5);
     }
+    applyHum();
     window.dispatchEvent(new CustomEvent('soundchange', { detail: on }));
+  },
+
+  // A note that a card plays itself; it sounds even while the bed is held.
+  note(freq, peak = 0.07, decay = 2.2) {
+    if (on) ping(ctx, master, ctx.currentTime, freq, peak, decay);
   },
 
   // A soft note for touches in the games; pos in 0..1 picks the pitch.
   pluck(pos = Math.random()) {
+    this.note(SCALE[Math.min(5, Math.floor(pos * 6))]);
+  },
+
+  // One bell: a fundamental and two quieter partials that die away sooner.
+  bell() {
     if (!on) return;
     const t = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = PLUCK[Math.min(PLUCK.length - 1, Math.floor(pos * PLUCK.length))];
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.07, t + 0.06);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
-    osc.connect(gain).connect(master);
-    osc.start(t);
-    osc.stop(t + 2.3);
+    ping(ctx, master, t, 440, 0.05, 12, 0.02);
+    ping(ctx, master, t, 880, 0.018, 7, 0.02);
+    ping(ctx, master, t, 1214, 0.01, 4, 0.02);
+  },
+
+  // The breathing card calls this every frame with the orb's size, 0..1.
+  breath(level) {
+    if (on) parts.air.setTargetAtTime(level * 0.03, ctx.currentTime, 0.15);
+  },
+
+  // A steady tone to hum along with, while a card wants it and sound is on.
+  hum(want) {
+    humWanted = want;
+    if (ctx) applyHum();
+  },
+
+  // hold: fade the brook, pad and chime to silence over secs. release: bring
+  // them back once no card is holding. A card's own notes are not affected.
+  hold(secs = 3) {
+    holds++;
+    if (ctx) ramp(parts.bed.gain, 0, secs);
+  },
+  release() {
+    holds = Math.max(0, holds - 1);
+    if (ctx && !holds) ramp(parts.bed.gain, 1, 4);
   },
 };

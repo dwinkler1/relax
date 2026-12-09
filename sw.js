@@ -1,5 +1,5 @@
 // Offline support. Bump CACHE when the file list changes so old caches are dropped.
-const CACHE = 'dusk-v2';
+const CACHE = 'dusk-v3';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'dom.js', 'cards.js', 'games.js', 'audio.js',
   'cards.html', 'references.html', 'pages.js', 'references.js',

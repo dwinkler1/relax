@@ -7,7 +7,7 @@ import { sound } from './audio.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
-function canvasCard({ kicker = 'play', title, hint }, setup) {
+export function canvasCard({ kicker = 'play', title, hint }, setup) {
   const canvas = h('canvas', { 'data-play': '' }); // data-play: touches here do not scroll the feed
   const el = shell({ kicker, title, hint }, canvas);
   const ctx = canvas.getContext('2d');

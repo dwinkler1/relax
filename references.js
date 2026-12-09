@@ -25,6 +25,17 @@ export const REFS = {
   'Fuel for the fire': [['Marcus Aurelius, Meditations 5.20', MED + 'V']],
   'Drawing circles in': [['Hierocles the Stoic (Wikipedia)', 'https://en.wikipedia.org/wiki/Hierocles_(Stoic)']],
 
+  // Breathing and body
+  'Double-inhale sigh': [['Balban et al. 2023, Cell Reports Medicine', doi('10.1016/j.xcrm.2022.100895')]],
+  'Tense and let go': [['Toussaint et al. 2021, Evidence-Based Complementary and Alternative Medicine', doi('10.1155/2021/5924040')]],
+  'Widening kindness': [
+    ['Karaniya Metta Sutta, Sutta Nipata 1.8', 'https://www.accesstoinsight.org/tipitaka/kn/snp/snp.1.08.amar.html'],
+    ['Maitrī (Wikipedia)', 'https://en.wikipedia.org/wiki/Maitr%C4%AB']],
+  'Hand on heart': [['Dreisoerner et al. 2021, Comprehensive Psychoneuroendocrinology', doi('10.1016/j.cpnec.2021.100091')]],
+
+  // Listen
+  'The space between': [['Ma, negative space (Wikipedia)', 'https://en.wikipedia.org/wiki/Ma_(negative_space)']],
+
   // Ask yourself
   'Check the facts': [['Dialectical behavior therapy (Wikipedia)', DBT_WIKI]],
   'Two voices and a third': [['Dialectical behavior therapy (Wikipedia)', DBT_WIKI]],
@@ -51,6 +62,7 @@ export const REFS = {
   'The empty boat': [['Zhuangzi, chapter 20, translated by Herbert Giles', 'https://en.wikisource.org/wiki/Chuang_Tz%C5%AD_(Giles)/Chapter_20']],
   'Kind to yourself': [['Kirby, Tellegen & Steindl 2017, Behavior Therapy', doi('10.1016/j.beth.2017.06.003')]],
   'Riding the urge': [['Bowen & Marlatt 2009, Psychology of Addictive Behaviors', doi('10.1037/a0017127')]],
+  'One slow sigh': [['Vlemincx, Van Diest & Van den Bergh 2016, Physiology & Behavior', doi('10.1016/j.physbeh.2016.07.004')]],
 };
 
 export const RESEARCH = [
@@ -61,5 +73,11 @@ export const RESEARCH = [
       'A 400-person trial of slow breathing against a placebo pace.'],
     ['Bentley et al. 2023, Brain Sciences', doi('10.3390/brainsci13121612'),
       'A review of 58 breathing trials and what made them work.'],
+  ] },
+  { topic: 'Sound', items: [
+    ['Thoma et al. 2013, PLoS ONE', doi('10.1371/journal.pone.0070156'),
+      'Sixty women heard water, music or silence before a stress test; this is why the default sound is a brook.'],
+    ['Buxton et al. 2021, PNAS', doi('10.1073/pnas.2013097118'),
+      'A meta-analysis of nature sounds and health. Both studies used recordings, not synthesised water.'],
   ] },
 ];

@@ -1,53 +1,91 @@
 // Card builders and the session recipe. A card is { el, start(pal), stop() }:
 // start runs when the card glides in, stop when it has left.
 
-import { h, pick, shell } from './dom.js';
+import { h, pick, rgba, shell } from './dom.js';
 import { sound } from './audio.js';
-import { GAMES, GAME_INFO } from './games.js';
+import { GAMES, GAME_INFO, canvasCard } from './games.js';
 
-// ---------- breathing ----------
+// ---------- breathing and body ----------
 
-// Each phase: [label, seconds, orb scale from, orb scale to].
+// Each phase: [label, seconds, orb scale from, orb scale to]. Optional fields:
+// kicker replaces "breathe"; lines shows one sentence per full cycle; hum plays
+// a steady tone to hum along with; air: false turns off the breath sound.
 const SMALL = 0.55;
+const SKIP_HOLD = ' · skip the hold if it is uncomfortable';
 const BREATHS = {
-  box: { title: 'Box breath', hint: 'four counts each side', phases: [
+  box: { title: 'Box breath', hint: 'four counts each side' + SKIP_HOLD, phases: [
     ['breathe in', 4, SMALL, 1], ['hold', 4, 1, 1], ['breathe out', 4, 1, SMALL], ['rest', 4, SMALL, SMALL]] },
   even: { title: 'Even breath', hint: 'five in, five out', phases: [
     ['breathe in', 5, SMALL, 1], ['breathe out', 5, 1, SMALL]] },
+  sigh: { title: 'Double-inhale sigh', hint: 'keep it gentle · if you feel light-headed, breathe normally', phases: [
+    ['breathe in', 3, SMALL, 0.88], ['sip a little more air', 1, 0.88, 1], ['long breath out', 6, 1, SMALL]] },
+  tense: { title: 'Tense and let go', kicker: 'body', air: false,
+    hint: 'about half strength · skip any part that hurts', phases: [
+    ['make two fists', 5, 1, 0.6], ['let go', 15, 0.6, 1],
+    ['lift your shoulders', 5, 1, 0.6], ['let go', 15, 0.6, 1],
+    ['scrunch your face', 5, 1, 0.6], ['let go', 15, 0.6, 1]] },
   long: { title: 'Long exhale', hint: 'four in, six out', phases: [
     ['breathe in', 4, SMALL, 1], ['let it go', 6, 1, SMALL]] },
-  '478': { title: 'Four, seven, eight', hint: 'in four, hold seven, out eight', phases: [
+  '478': { title: 'Four, seven, eight', hint: 'in four, hold seven, out eight' + SKIP_HOLD, phases: [
     ['breathe in', 4, SMALL, 1], ['hold', 7, 1, 1], ['breathe out', 8, 1, SMALL]] },
+  hum: { title: 'Hum along', hum: true, hint: 'hum only as long as is comfortable', phases: [
+    ['in through the nose', 4, SMALL, 1], ['hum out', 8, 1, SMALL]] },
+  kindness: { title: 'Widening kindness', hint: 'loving-kindness (metta), a Buddhist practice',
+    phases: [['breathe in', 4, SMALL, 1], ['breathe out', 6, 1, SMALL]],
+    lines: [
+      'May I be at ease tonight.',
+      'May someone I love be at ease.',
+      'May someone I barely know be at ease.',
+      'May everyone still awake be at ease.'] },
 };
+const EARLY_BREATHS = ['box', 'even', 'sigh', 'tense'].map((k) => BREATHS[k]);
+const LATE_BREATHS = ['long', '478', 'hum', 'kindness'].map((k) => BREATHS[k]);
 
-function breath(key) {
-  const { title, hint, phases } = BREATHS[key];
+function breath({ title, hint, phases, kicker = 'breathe', lines, hum, air = true }) {
   const total = phases.reduce((s, p) => s + p[1], 0);
   const orb = h('div', { class: 'orb' });
   const label = h('div', { class: 'phase' });
-  const el = shell({ kicker: 'breathe', title, hint },
-    h('div', { class: 'breath' }, h('div', { class: 'halo' }, orb), label));
-  let raf, t0, shown;
+  const say = h('p', { class: 'say' });
+  const el = shell({ kicker, title, hint },
+    h('div', { class: 'breath' }, h('div', { class: 'halo' }, orb), label, ...(lines ? [say] : [])));
+  let raf, t0, shown, said;
 
   function frame(now) {
-    let t = ((now - t0) / 1000) % total;
+    const elapsed = (now - t0) / 1000;
+    let t = elapsed % total;
     let i = 0;
     while (t > phases[i][1]) t -= phases[i++][1];
     const [text, secs, from, to] = phases[i];
     const p = (1 - Math.cos(Math.PI * t / secs)) / 2; // ease in and out of each phase
-    orb.style.transform = `scale(${from + (to - from) * p})`;
+    const scale = from + (to - from) * p;
+    orb.style.transform = `scale(${scale})`;
+    if (air) sound.breath((scale - SMALL) / (1 - SMALL)); // a soft rush of air that follows the orb
     if (shown !== i) {
       shown = i;
       label.textContent = text;
       label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
+    }
+    const cycle = Math.floor(elapsed / total);
+    if (lines && said !== cycle) { // one sentence stays up for a whole breath
+      said = cycle;
+      say.textContent = lines[cycle % lines.length];
+      say.animate([{ opacity: 0 }, { opacity: 0.85 }], { duration: 1800 });
     }
     raf = requestAnimationFrame(frame);
   }
 
   return {
     el,
-    start() { t0 = performance.now(); shown = -1; raf = requestAnimationFrame(frame); },
-    stop() { cancelAnimationFrame(raf); },
+    start() {
+      t0 = performance.now(); shown = said = -1;
+      if (hum) sound.hum(true);
+      raf = requestAnimationFrame(frame);
+    },
+    stop() {
+      cancelAnimationFrame(raf);
+      if (hum) sound.hum(false);
+      if (air) sound.breath(0);
+    },
   };
 }
 
@@ -118,6 +156,11 @@ const TEXTS = [
     'Where do you feel it in your body?',
     'An urge rises like a wave, peaks, and passes.',
     'You do not have to fight it or obey it. Just watch it move.'] },
+  { title: 'One slow sigh', hint: 'one or two is plenty', lines: [
+    'Let your shoulders drop.',
+    'One deep breath in, a little deeper than usual.',
+    'Let it out slowly, like a sigh.',
+    'Breathe however you like now.'] },
 ];
 
 const LINE_GAP = 4200; // ms between lines, slower than reading speed on purpose
@@ -373,6 +416,183 @@ const PRACTICES = [
     'Tomorrow: do that one thing, at a time you choose now.'] },
 ];
 
+// ---------- listening ----------
+
+// Cards where sound, or its absence, is the activity. Each one fades the brook
+// and pad out while it is shown. They still work with sound off: the first
+// needs none, and the others show their notes on screen and offer a button
+// that turns sound on.
+
+// Silences the ambient bed while a card is shown. The flag keeps start and
+// stop paired, because the feed stops every card when a session is rebuilt.
+function quiet(secs) {
+  let held = false;
+  return {
+    start() { if (!held) { held = true; sound.hold(secs); } },
+    stop() { if (held) { held = false; sound.release(); } },
+  };
+}
+
+function soundPill() {
+  const btn = h('button', { class: 'pill needs-sound', type: 'button', onclick: () => sound.toggle() }, 'turn sound on');
+  const sync = () => { btn.hidden = sound.on; };
+  window.addEventListener('soundchange', sync);
+  sync();
+  return btn;
+}
+
+const FAR = { title: 'The farthest sound', hint: 'the sound comes back when you scroll on', make: farthest, lines: [
+  'Dusk is going quiet for a minute.',
+  'Listen past the room. What is the farthest sound you can hear?',
+  'Now the nearest one.',
+  'No need to name them.'] };
+const BELL = { title: 'Follow it down', hint: 'tap the circle when the bell is gone', make: bell, lines: [
+  'One bell. Follow it until it is gone.',
+  'Tap the moment you can no longer hear it.'] };
+const SPACE = { title: 'The space between', hint: 'ma, a Japanese word for the interval between things', make: space, lines: [
+  'Listen for the gap between the notes.',
+  'The silence is part of the music, not a wait for more.',
+  'Leave a little space before the next thing.'] };
+const NOTES = { title: 'Five notes', hint: 'none of them can sound wrong · play slowly', make: fiveNotes };
+const HEART = { title: 'Hand on heart', kicker: 'body', hint: 'touch is optional', make: heart, lines: [
+  'Place a hand on your chest, or wherever is comfortable.',
+  'Feel its warmth and weight.',
+  'Stay for a few breaths.'] };
+const LISTEN = [FAR, BELL, SPACE];
+
+function farthest() {
+  const card = text(FAR, 'listen', 15000);
+  const hush = quiet(6);
+  return { el: card.el, start() { hush.start(); card.start(); }, stop() { hush.stop(); card.stop(); } };
+}
+
+// Single notes 7 to 12 s apart with nothing between them. The dot glows with
+// each note, so the rhythm is visible with sound off.
+function space() {
+  const card = text(SPACE, 'listen', 9000);
+  const dot = h('div', { class: 'tone-dot' });
+  const box = card.el.querySelector('.lines');
+  box.prepend(dot);
+  box.append(soundPill());
+  const hush = quiet(3);
+  let timer;
+  function tone() {
+    sound.note(pick(sound.scale.slice(0, 6)), 0.06, 5);
+    dot.animate([{ opacity: 0.9, transform: 'scale(1.15)' }, { opacity: 0.15, transform: 'scale(1)' }],
+      { duration: 5000, easing: 'ease-out' });
+    timer = setTimeout(tone, 7000 + Math.random() * 5000);
+  }
+  return {
+    el: card.el,
+    start() { hush.start(); card.start(); timer = setTimeout(tone, 3500); },
+    stop() { clearTimeout(timer); hush.stop(); card.stop(); },
+  };
+}
+
+// One bell with nothing else playing. Tapping the circle marks the moment it
+// can no longer be heard; nothing is timed or scored. A second tap rings it again.
+function bell() {
+  const card = text(BELL, 'listen', 5000);
+  const after = h('p', {}, 'Stay with the quiet a little longer.');
+  const ring = h('button', { class: 'bell', type: 'button', 'aria-label': 'I can no longer hear it' });
+  const box = card.el.querySelector('.lines');
+  box.prepend(ring);
+  box.append(after, soundPill());
+  const hush = quiet(3);
+  let timer, active = false;
+  function strike() {
+    after.classList.remove('on');
+    sound.bell();
+    ring.animate([{ opacity: 1, transform: 'scale(1.12)' }, { opacity: 0.15, transform: 'scale(1)' }],
+      { duration: 12000, easing: 'ease-out' });
+  }
+  ring.addEventListener('click', () => { if (after.classList.contains('on')) strike(); else after.classList.add('on'); });
+  window.addEventListener('soundchange', (e) => { if (active && e.detail) strike(); });
+  return {
+    el: card.el,
+    start() { active = true; hush.start(); card.start(); timer = setTimeout(strike, 3500); },
+    stop() { active = false; clearTimeout(timer); hush.stop(); card.stop(); after.classList.remove('on'); },
+  };
+}
+
+// The canvas height is split into ten bands, one per note of a pentatonic
+// scale, low at the bottom. A touch plays its band; a drag plays a note only
+// when it enters a new band, so a slow drag is a slow melody.
+function fiveNotes() {
+  const card = canvasCard({ kicker: 'listen', ...NOTES }, (env) => {
+    const n = sound.scale.length;
+    const lit = new Array(n).fill(0);
+    const dots = [];
+    let band = -1;
+    const hit = (x, y) => {
+      const b = Math.max(0, Math.min(n - 1, Math.floor((1 - y / env.h) * n)));
+      if (b === band) return;
+      band = b;
+      lit[b] = 1;
+      dots.push({ x, y, age: 0 });
+      sound.note(sound.scale[b]);
+    };
+    return {
+      down(x, y) { band = -1; hit(x, y); },
+      move: hit,
+      up() { band = -1; },
+      frame(ctx, dt) {
+        const bh = env.h / n;
+        for (let b = 0; b < n; b++) {
+          ctx.fillStyle = rgba(env.pal.accent, 0.04 + lit[b] * 0.3);
+          ctx.fillRect(0, env.h - (b + 1) * bh + 1, env.w, bh - 2);
+          lit[b] *= Math.exp(-dt / 0.9);
+        }
+        ctx.lineWidth = 1.5;
+        for (let i = dots.length - 1; i >= 0; i--) {
+          const d = dots[i];
+          d.age += dt;
+          if (d.age > 2.5) { dots.splice(i, 1); continue; }
+          ctx.strokeStyle = rgba(env.pal.ink, 0.5 * (1 - d.age / 2.5));
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, 8 + d.age * 22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      },
+    };
+  });
+  card.el.querySelector('.stage').append(h('div', { class: 'over low' }, soundPill()));
+  return card;
+}
+
+// A glow that swells and fades every ten seconds. It moves under a resting
+// thumb and brightens while held.
+function heart() {
+  const card = canvasCard(HEART, (env) => {
+    let x, y, held = 0, target = 0;
+    return {
+      down(px, py) { x = px; y = py; target = 1; },
+      move(px, py) { x = px; y = py; },
+      up() { target = 0; },
+      frame(ctx, dt, t) {
+        x ??= env.w / 2;
+        y ??= env.h / 2;
+        held += (target - held) * Math.min(1, dt * 0.8);
+        const pulse = 0.5 + 0.5 * Math.sin(t * Math.PI / 5);
+        const r = Math.min(env.w, env.h) * (0.3 + 0.12 * pulse + 0.15 * held);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, rgba(env.pal.accent, 0.2 + 0.15 * pulse + 0.25 * held));
+        g.addColorStop(1, rgba(env.pal.accent, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, env.w, env.h);
+      },
+    };
+  });
+  const ps = HEART.lines.map((l) => h('p', {}, l));
+  card.el.querySelector('.stage').append(h('div', { class: 'lines over' }, ...ps));
+  let timers = [];
+  return {
+    el: card.el,
+    start(pal) { card.start(pal); timers = ps.map((p, i) => setTimeout(() => p.classList.add('on'), 900 + i * QUESTION_GAP)); },
+    stop() { card.stop(); timers.forEach(clearTimeout); ps.forEach((p) => p.classList.remove('on')); },
+  };
+}
+
 // Picks a card that was not shown recently. The titles of recent picks are
 // kept per pool in localStorage key "dusk.recent"; a card can return once
 // about 60% of its pool has been shown since.
@@ -426,7 +646,8 @@ function ending(restart) {
       h('h2', {}, 'That’s enough for now.'),
       h('p', {}, 'The feed is over. Put the phone down and keep the quiet a little longer.'))),
     h('footer', {}, h('button', { class: 'pill', type: 'button', onclick: restart }, 'begin again')));
-  return { el, start() {}, stop() {} };
+  const hush = quiet(8); // the session ends in silence
+  return { el, start: hush.start, stop: hush.stop };
 }
 
 // ---------- catalogue ----------
@@ -435,7 +656,8 @@ function ending(restart) {
 // title and may have hint (the footer credit) and more (an explainer link).
 export const CATALOG = [
   { group: 'Games', cards: GAME_INFO },
-  { group: 'Breathing', cards: Object.values(BREATHS) },
+  { group: 'Breathing and body', cards: [...Object.values(BREATHS), HEART] },
+  { group: 'Listen', cards: [NOTES, ...LISTEN] },
   { group: 'Ask yourself', cards: QUESTIONS },
   { group: 'Resilience: the Stoic course', cards: STOIC, ordered: true },
   { group: 'Try tomorrow', cards: PRACTICES },
@@ -445,20 +667,25 @@ export const CATALOG = [
 // ---------- session ----------
 
 // Nine cards that get calmer: play and plain breathing while the sky is light,
-// then looking inward, then the day's Stoic practice, then rest. The last slot
-// before the end is a text meditation or, about one time in four, a practice.
+// then looking inward, then the day's Stoic practice, then rest. The second
+// play slot can be a game, the note toy or the hand-on-heart card. The last
+// slot before the end is a practice about one time in four, a listening card
+// about one time in five, and otherwise a text meditation.
 export function makeSession(restart) {
   const step = stoicStep();
-  const closing = Math.random() < 0.25
-    ? text(fresh(PRACTICES, 'practices'), 'try tomorrow', QUESTION_GAP)
+  const r = Math.random();
+  const closing = r < 0.25 ? text(fresh(PRACTICES, 'practices'), 'try tomorrow', QUESTION_GAP)
+    : r < 0.45 ? fresh(LISTEN, 'listen').make()
     : text(fresh(TEXTS, 'texts'));
+  const secondPlay = fresh([
+    { title: 'Still water', make: GAMES.pond }, { title: 'Lanterns', make: GAMES.lanterns }, NOTES, HEART], 'play2');
   return [
     arrival(),
     GAMES[pick(['bubbles', 'sand'])](),
-    breath(pick(['box', 'even'])),
+    breath(fresh(EARLY_BREATHS, 'breath1')),
     text(fresh(QUESTIONS, 'questions'), 'ask yourself', QUESTION_GAP),
-    GAMES[pick(['pond', 'lanterns'])](),
-    breath(pick(['long', '478'])),
+    secondPlay.make(),
+    breath(fresh(LATE_BREATHS, 'breath2')),
     text(STOIC[step], `resilience · ${step + 1} of ${STOIC.length}`, QUESTION_GAP),
     closing,
     ending(restart),
