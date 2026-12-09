@@ -584,7 +584,7 @@ const QUESTIONS = [
 // line of each is something to try the next day.
 const STOIC = [
   {
-    title: "What is yours",
+    title: "What is up to you",
     hint: "after Epictetus",
     lines: [
       "Some things are up to you: your judgments and your choices. Most other things are not.",

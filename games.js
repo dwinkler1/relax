@@ -112,7 +112,7 @@ const SAND_LIFE = 60; // seconds until a stroke has faded
 function sand(env) {
   const strokes = [];
   let cur = null;
-  const stones = [[0.28, 0.3, 26], [0.7, 0.62, 34], [0.62, 0.7, 16]];
+  const stones = [[0.28, 0.3, 26], [0.7, 0.62, 34], [0.3, 0.76, 16]];
 
   function tine(ctx, pts, off, dy) {
     ctx.beginPath();
@@ -126,13 +126,47 @@ function sand(env) {
     ctx.stroke();
   }
 
+  // The rake cannot cross a stone. Each stone has a keep-out ellipse, wider
+  // than the stone by the rake's outer tooth. The rake follows the finger in
+  // 3 px steps; a step that would enter an ellipse slides round its edge
+  // toward the finger instead, so the lines bend round the stone as they do
+  // in a real sand garden. The ellipses do not overlap one another.
+  const KEEP = TINES[TINES.length - 1] + 5;
+  const zones = () => stones.map(([fx, fy, r]) => ({ cx: fx * env.w, cy: fy * env.h, rx: r + KEEP, ry: r * 0.72 + KEEP }));
+  const inside = (z, x, y) => Math.hypot((x - z.cx) / z.rx, (y - z.cy) / z.ry) < 1;
+  const angle = (z, x, y) => Math.atan2((y - z.cy) / z.ry, (x - z.cx) / z.rx);
+
+  function start(x, y) { // a touch on a stone begins at its nearest edge
+    const z = zones().find((k) => inside(k, x, y));
+    if (!z) return [x, y];
+    const a = angle(z, x, y);
+    return [z.cx + Math.cos(a) * z.rx, z.cy + Math.sin(a) * z.ry];
+  }
+
+  function follow(pts, tx, ty) {
+    const all = zones();
+    let [x, y] = pts[pts.length - 1];
+    for (let n = 0; n < 600; n++) {
+      const d = Math.hypot(tx - x, ty - y);
+      if (d < 3) return;
+      let nx = x + (tx - x) / d * 3, ny = y + (ty - y) / d * 3;
+      const z = all.find((k) => inside(k, nx, ny));
+      if (z) {
+        const a = angle(z, x, y);
+        const turn = Math.atan2(Math.sin(angle(z, tx, ty) - a), Math.cos(angle(z, tx, ty) - a));
+        if (Math.abs(turn) < 0.03) return; // the finger is on the stone: wait at its edge
+        const na = a + Math.sign(turn) * Math.min(Math.abs(turn), 6 / (z.rx + z.ry));
+        nx = z.cx + Math.cos(na) * z.rx * 1.002;
+        ny = z.cy + Math.sin(na) * z.ry * 1.002;
+      }
+      x = nx; y = ny;
+      if (z || n % 2) pts.push([x, y]); // every step on a curve, every second one on a straight
+    }
+  }
+
   return {
-    down(x, y) { cur = { pts: [[x, y]], age: 0 }; strokes.push(cur); if (strokes.length > 40) strokes.shift(); env.sound.pluck(x / env.w); },
-    move(x, y) {
-      if (!cur) return;
-      const p = cur.pts[cur.pts.length - 1];
-      if (Math.hypot(x - p[0], y - p[1]) > 6) cur.pts.push([x, y]);
-    },
+    down(x, y) { cur = { pts: [start(x, y)], age: 0 }; strokes.push(cur); if (strokes.length > 40) strokes.shift(); env.sound.pluck(x / env.w); },
+    move(x, y) { if (cur) follow(cur.pts, x, y); },
     up() { cur = null; },
     frame(ctx, dt) {
       ctx.lineCap = ctx.lineJoin = 'round';
@@ -761,8 +795,8 @@ function bowl(env) {
 const CANDLE_BURN = 90; // seconds
 
 function candle(env) {
-  const smoke = [];
-  let age = 0, finger = null, puff = 0;
+  const smoke = [], drips = [];
+  let age = 0, finger = null, puff = 0, drip = 3, pool = 0;
   return {
     down(x, y) { finger = { x, y }; },
     move(x, y) { finger = { x, y }; },
@@ -803,6 +837,43 @@ function candle(env) {
       ctx.beginPath();
       ctx.roundRect(cx - 17, top, 34, tall, 5);
       ctx.fill();
+
+      // Wax: every 5 to 9 s a drop leaves the rim and runs down the side,
+      // slowing until it sets as a streak with a bead at its end. Drops that
+      // reach the foot widen a small pool. As the candle shortens, the top of
+      // each streak burns away with it.
+      drip -= dt;
+      if (lit && drip < 0) {
+        drips.push({ x: cx + rand(-14, 14), from: top, y: top, v: rand(9, 14), run: rand(25, 110) });
+        drip = rand(5, 9);
+      }
+      ctx.fillStyle = rgba('#f3e6d3', 0.7);
+      ctx.beginPath();
+      ctx.ellipse(cx, base, 17 + pool, 3 + pool * 0.25, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineCap = 'round';
+      for (let i = drips.length - 1; i >= 0; i--) {
+        const d = drips[i];
+        if (d.v > 0) {
+          d.y += d.v * dt;
+          d.v -= d.v * 0.12 * dt; // cools and slows
+          if (d.y >= base - 2) { d.y = base - 2; d.v = 0; pool = Math.min(14, pool + 2.5); }
+          else if (d.y - d.from > d.run) d.v = 0; // sets where it is
+        }
+        if (d.y < top) { drips.splice(i, 1); continue; } // the flame has reached it
+        // A darker line under a lighter one, so pale wax shows on a pale candle.
+        for (const [color, alpha, wide, bead] of [['#b89f82', 0.55, 5, 1.2], ['#fffaf0', 0.95, 3, 0]]) {
+          ctx.strokeStyle = ctx.fillStyle = rgba(color, alpha);
+          ctx.lineWidth = wide;
+          ctx.beginPath();
+          ctx.moveTo(d.x, Math.max(d.from, top + 1));
+          ctx.lineTo(d.x, d.y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(d.x, d.y, 2.8 + bead, 3.6 + bead, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       ctx.strokeStyle = rgba('#2a1512', 0.8);
       ctx.lineWidth = 1.5;
       ctx.beginPath();

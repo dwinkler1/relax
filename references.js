@@ -11,7 +11,7 @@ const doi = (id) => `https://doi.org/${id}`;
 
 export const REFS = {
   // Stoic course
-  'What is yours': [['Epictetus, Enchiridion 1', ENCH]],
+  'What is up to you': [['Epictetus, Enchiridion 1', ENCH]],
   'The pause': [['Epictetus, Enchiridion 20', ENCH]],
   'Rehearsal': [['Seneca, Letters to Lucilius 91', LETTER + '91']],
   'The view from above': [['Marcus Aurelius, Meditations 9.30', MED + 'IX']],
