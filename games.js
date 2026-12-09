@@ -11,11 +11,15 @@ const rand = (a, b) => a + Math.random() * (b - a);
 // Under the reduced-motion setting every game runs at half speed.
 const PACE = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1;
 
-export function canvasCard({ kicker = 'play', title, hint }, setup) {
+// lines: optional sentences that fade in over the canvas, centred, or along
+// its top edge when high is set. Touches pass through them.
+export function canvasCard({ kicker = 'play', title, hint, lines = [], high }, setup) {
   const canvas = h('canvas', { 'data-play': '' }); // data-play: touches here do not scroll the feed
   const el = shell({ kicker, title, hint }, canvas);
+  const ps = lines.map((l) => h('p', {}, l));
+  if (ps.length) el.querySelector('.stage').append(h('div', { class: 'lines over' + (high ? ' high' : '') }, ...ps));
   const ctx = canvas.getContext('2d');
-  let raf, sim, last, w = 0, ht = 0, held = false;
+  let raf, sim, last, w = 0, ht = 0, held = false, timers = [];
 
   function size() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -38,7 +42,7 @@ export function canvasCard({ kicker = 'play', title, hint }, setup) {
   };
   canvas.addEventListener('pointerdown', (e) => {
     held = true;
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* a pointer that cannot be captured still plays */ }
     sim?.down?.(...at(e));
   });
   canvas.addEventListener('pointermove', (e) => { if (held) sim?.move?.(...at(e)); });
@@ -55,8 +59,15 @@ export function canvasCard({ kicker = 'play', title, hint }, setup) {
       sim = setup({ get w() { return w; }, get h() { return ht; }, pal, sound });
       last = performance.now();
       raf = requestAnimationFrame(loop);
+      timers = ps.map((p, i) => setTimeout(() => p.classList.add('on'), 900 + i * 7000));
     },
-    stop() { cancelAnimationFrame(raf); sim?.end?.(); sim = null; },
+    stop() {
+      cancelAnimationFrame(raf);
+      sim?.end?.();
+      sim = null;
+      timers.forEach(clearTimeout);
+      ps.forEach((p) => p.classList.remove('on'));
+    },
   };
 }
 
@@ -616,6 +627,360 @@ function lightsOut(env) {
   };
 }
 
+// ---------- branch: a tree grows toward a held finger and sways when left alone ----------
+
+const BRANCH_MAX = 900; // segments; the tree is full after this
+
+function branch(env) {
+  const segs = [];
+  const tips = [{ x: env.w / 2, y: env.h, a: -Math.PI / 2, w: 7, depth: 0, seg: null, ox: 0, oy: 0 }];
+  let finger = null, calm = 1;
+
+  function grow(tip, dt, target) {
+    if (target) { // turn toward the finger, at most 0.8 rad a second
+      // Each fork aims a little to one side of the finger (ox, oy), so the
+      // branches spread into a crown and do not merge into one line.
+      const tx = target.x + tip.ox, ty = target.y + tip.oy;
+      if (Math.hypot(tx - tip.x, ty - tip.y) < 14) return;
+      let d = Math.atan2(ty - tip.y, tx - tip.x) - tip.a;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      tip.a += Math.max(-0.8 * dt, Math.min(0.8 * dt, d));
+    }
+    tip.a += rand(-0.8, 0.8) * dt;
+    const nx = tip.x + Math.cos(tip.a) * 26 * dt, ny = tip.y + Math.sin(tip.a) * 26 * dt;
+    if (nx < 6 || nx > env.w - 6 || ny < 6) return;
+    // A segment is extended until it is 10 px long, then a new one starts.
+    if (!tip.seg || Math.hypot(nx - tip.seg.x1, ny - tip.seg.y1) > 10) {
+      tip.seg = { x1: tip.x, y1: tip.y, x2: nx, y2: ny, w: tip.w };
+      segs.push(tip.seg);
+    } else { tip.seg.x2 = nx; tip.seg.y2 = ny; }
+    tip.x = nx; tip.y = ny;
+    tip.w = Math.max(1, tip.w - 0.12 * dt);
+  }
+  for (let i = 0; i < 150; i++) grow(tips[0], 1 / 60, null); // a short trunk to start from
+
+  return {
+    down(x, y) { finger = { x, y }; },
+    move(x, y) { finger = { x, y }; },
+    up() { finger = null; },
+    frame(ctx, dt, t) {
+      if (finger && segs.length < BRANCH_MAX) {
+        for (const tip of [...tips]) {
+          grow(tip, dt, finger);
+          if (tips.length < 28 && tip.depth < 5 && Math.random() < 0.5 * dt) { // fork
+            tips.push({ x: tip.x, y: tip.y, a: tip.a + rand(0.5, 0.9) * (Math.random() < 0.5 ? -1 : 1),
+              w: tip.w * 0.7, depth: tip.depth + 1, seg: null, ox: rand(-80, 80), oy: rand(-80, 80) });
+            tip.w *= 0.85;
+          }
+        }
+      }
+      calm += ((finger ? 0.3 : 1) - calm) * Math.min(1, dt); // it sways less while it is growing
+      const sway = (y) => Math.sin(t * 0.9 + y * 0.008) * 7 * ((env.h - y) / env.h) ** 2 * calm;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = env.pal.ink; // opaque, so overlapping segment ends do not show as beads
+      for (const g of segs) {
+        ctx.lineWidth = g.w;
+        ctx.beginPath();
+        ctx.moveTo(g.x1 + sway(g.y1), g.y1);
+        ctx.lineTo(g.x2 + sway(g.y2), g.y2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = rgba(env.pal.accent, 0.85); // a bud at every tip
+      for (const tip of tips) {
+        ctx.beginPath();
+        ctx.arc(tip.x + sway(tip.y), tip.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+  };
+}
+
+// ---------- singing bowl: slow circling on the rim swells a tone ----------
+
+function bowl(env) {
+  const rings = [];
+  let energy = 0, last = null, omega = 0, ringIn = 0;
+  const geo = () => ({ cx: env.w / 2, cy: env.h / 2, R: Math.min(env.w, env.h) * 0.34 });
+  const feel = (x, y) => {
+    const { cx, cy, R } = geo();
+    const now = performance.now() / 1000;
+    if (Math.abs(Math.hypot(x - cx, y - cy) - R) > 46) { last = null; omega = 0; return; } // off the rim
+    const a = Math.atan2(y - cy, x - cx);
+    if (last) {
+      const d = Math.atan2(Math.sin(a - last.a), Math.cos(a - last.a));
+      omega += (Math.abs(d) / Math.max(0.008, now - last.t) - omega) * 0.3; // smoothed turning speed, rad/s
+    }
+    last = { a, t: now };
+  };
+  return {
+    down(x, y) { last = null; feel(x, y); },
+    move: feel,
+    up() { last = null; omega = 0; },
+    frame(ctx, dt) {
+      const { cx, cy, R } = geo();
+      // Full effect between 0.2 and 2.5 rad/s (a turn every 2.5 to 30 s);
+      // it falls to nothing by 4.5 rad/s, so rubbing fast does almost nothing.
+      const fit = omega < 0.2 ? 0 : omega < 2.5 ? 1 : Math.max(0, 1 - (omega - 2.5) / 2);
+      const feeding = last && performance.now() / 1000 - last.t < 0.25;
+      const want = feeding ? fit : 0;
+      energy += (want - energy) * dt * (want > energy ? 0.5 : 0.18); // swells in about 2 s, rings on for about 6
+      env.sound.sing(energy);
+      ringIn -= dt * energy;
+      if (energy > 0.1 && ringIn < 0) { rings.push({ age: 0 }); ringIn = 0.5; }
+      ctx.lineWidth = 1.5;
+      for (let i = rings.length - 1; i >= 0; i--) { // ripples run from the rim to the centre
+        const r = rings[i];
+        r.age += dt;
+        if (r.age > 5) { rings.splice(i, 1); continue; }
+        ctx.strokeStyle = rgba(env.pal.accent, 0.4 * (1 - r.age / 5));
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * (1 - r.age / 5), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = rgba(env.pal.ink, 0.45);
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = rgba(env.pal.accent, 0.9 * energy);
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+    },
+    end() { env.sound.sing(0); },
+  };
+}
+
+// ---------- candle: burns down, then the card stays dark ----------
+
+const CANDLE_BURN = 90; // seconds
+
+function candle(env) {
+  const smoke = [];
+  let age = 0, finger = null, puff = 0;
+  return {
+    down(x, y) { finger = { x, y }; },
+    move(x, y) { finger = { x, y }; },
+    up() { finger = null; },
+    frame(ctx, dt, t) {
+      age += dt;
+      const left = Math.max(0, 1 - age / CANDLE_BURN);
+      const lit = age < CANDLE_BURN;
+      const cx = env.w / 2, base = env.h * 0.88;
+      const tall = env.h * 0.42 * (0.12 + 0.88 * left), top = base - tall;
+      const size = Math.min(1, (CANDLE_BURN - age) / 5); // the flame shrinks over its last 5 s
+      const lean = Math.sin(t * 9) * 1.2 + Math.sin(t * 23) * 0.6;
+
+      // Thin smoke while lit, a thicker wisp for 4 s after the flame goes out.
+      puff -= dt;
+      if (puff < 0 && age < CANDLE_BURN + 4) {
+        smoke.push({ x: cx + rand(-2, 2), y: top - (lit ? 34 * size : 6), vx: 0, age: 0, life: rand(3, 5) });
+        puff = lit ? 0.35 : 0.1;
+      }
+      for (let i = smoke.length - 1; i >= 0; i--) {
+        const s = smoke[i];
+        s.age += dt;
+        if (s.age > s.life) { smoke.splice(i, 1); continue; }
+        if (finger) { // smoke bends away from a finger
+          const dx = s.x - finger.x, d = Math.hypot(dx, s.y - finger.y);
+          if (d < 90) s.vx += Math.sign(dx || 1) * 70 * (1 - d / 90) * dt;
+        }
+        s.vx *= 1 - 0.8 * dt;
+        s.x += (s.vx + Math.sin(t * 1.3 + s.y * 0.03) * 6) * dt;
+        s.y -= 22 * dt;
+        ctx.fillStyle = rgba(env.pal.ink, 0.13 * (1 - s.age / s.life));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 3 + s.age * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = rgba('#f3e6d3', 0.85);
+      ctx.beginPath();
+      ctx.roundRect(cx - 17, top, 34, tall, 5);
+      ctx.fill();
+      ctx.strokeStyle = rgba('#2a1512', 0.8);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, top);
+      ctx.lineTo(cx, top - 6);
+      ctx.stroke();
+      if (lit) {
+        const glow = ctx.createRadialGradient(cx, top - 18, 0, cx, top - 18, 100 * size);
+        glow.addColorStop(0, rgba('#ffcf8a', 0.4));
+        glow.addColorStop(1, rgba('#ffcf8a', 0));
+        ctx.fillStyle = glow;
+        ctx.fillRect(cx - 100, top - 118, 200, 200);
+        ctx.fillStyle = rgba('#ffd9a0', 0.95);
+        ctx.beginPath();
+        ctx.ellipse(cx + lean, top - 6 - 15 * size, 7 * size, 16 * size, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rgba('#fff6e6', 0.95);
+        ctx.beginPath();
+        ctx.ellipse(cx + lean * 0.5, top - 6 - 9 * size, 3.5 * size, 8 * size, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else { // once it is out, the card darkens over 6 s and stays that way
+        ctx.fillStyle = rgba('#0f0e1a', 0.55 * Math.min(1, (age - CANDLE_BURN) / 6));
+        ctx.fillRect(0, 0, env.w, env.h);
+      }
+    },
+  };
+}
+
+// ---------- like water: leaves flow around stones the user places ----------
+
+const FLOW = 34; // px a second, left to right
+
+function water(env) {
+  const stones = [{ x: env.w * 0.45, y: env.h * 0.5, R: 24, a: 1 }];
+  const bits = Array.from({ length: 54 }, (_, i) => ({ x: rand(0, env.w), y: rand(0, env.h), leaf: i < 14, phase: rand(0, 6) }));
+  // Ideal flow around a cylinder, summed over the stones: the water speeds
+  // up beside each stone and parts in front of it.
+  const flowAt = (x, y) => {
+    let vx = FLOW, vy = 0;
+    for (const s of stones) {
+      const dx = x - s.x, dy = y - s.y, r2 = Math.max(dx * dx + dy * dy, s.R * s.R * 0.6), f = s.R * s.R / r2 * s.a;
+      vx -= FLOW * f * (dx * dx - dy * dy) / r2;
+      vy -= FLOW * f * 2 * dx * dy / r2;
+    }
+    return [vx, vy];
+  };
+  return {
+    down(x, y) {
+      stones.push({ x, y, R: rand(18, 28), a: 0.01 });
+      env.sound.pluck(x / env.w);
+      const kept = stones.filter((s) => !s.go);
+      if (kept.length > 6) kept[0].go = true; // the oldest stone fades out
+    },
+    frame(ctx, dt, t) {
+      for (let i = stones.length - 1; i >= 0; i--) {
+        const s = stones[i];
+        s.a = s.go ? s.a - dt / 2 : Math.min(1, s.a + dt);
+        if (s.a <= 0) { stones.splice(i, 1); continue; }
+        ctx.fillStyle = rgba(env.pal.ink, 0.6 * s.a);
+        ctx.beginPath();
+        ctx.ellipse(s.x, s.y, s.R, s.R * 0.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.lineCap = 'round';
+      for (const b of bits) {
+        const [vx, vy] = flowAt(b.x, b.y);
+        b.x += vx * dt;
+        b.y += (vy + Math.sin(t * 0.6 + b.phase) * 3) * dt;
+        if (b.x > env.w + 12) { b.x = -12; b.y = rand(0, env.h); }
+        if (b.leaf) {
+          ctx.fillStyle = rgba(env.pal.accent, 0.85);
+          ctx.beginPath();
+          ctx.ellipse(b.x, b.y, 7, 3, Math.atan2(vy, vx), 0, Math.PI * 2);
+          ctx.fill();
+        } else { // a streak of current
+          ctx.strokeStyle = rgba(env.pal.ink, 0.18);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(b.x - vx * 0.35, b.y - vy * 0.35);
+          ctx.stroke();
+        }
+      }
+    },
+  };
+}
+
+// ---------- mend with gold: tracing a bowl's cracks fills them with gold ----------
+
+function kintsugi(env) {
+  const cx = env.w / 2, cy = env.h * 0.5, R = Math.min(env.w * 0.4, env.h * 0.3);
+  // Four cracks, each a jagged line from the rim to a point inside the bowl.
+  const cracks = [-0.62, -0.2, 0.25, 0.66].map((u) => {
+    const sx = cx + R * u, sy = cy + 6;
+    const ex = cx + R * (u * 0.3 + rand(-0.1, 0.1)), ey = cy + R * rand(0.5, 0.85);
+    const pts = [];
+    for (let i = 0; i <= 9; i++) pts.push([sx + (ex - sx) * i / 9 + (i % 9 ? rand(-9, 9) : 0), sy + (ey - sy) * i / 9]);
+    return { pts, gold: new Array(9).fill(0), done: false };
+  });
+  const trace = (x, y) => {
+    for (const c of cracks) {
+      c.gold.forEach((g, i) => {
+        const mx = (c.pts[i][0] + c.pts[i + 1][0]) / 2, my = (c.pts[i][1] + c.pts[i + 1][1]) / 2;
+        if (!g && Math.hypot(mx - x, my - y) < 24) c.gold[i] = 0.01;
+      });
+      if (!c.done && c.gold.every((g) => g > 0)) { c.done = true; env.sound.pluck(x / env.w); }
+    }
+  };
+  return {
+    down: trace,
+    move: trace,
+    frame(ctx, dt, t) {
+      ctx.fillStyle = rgba(env.pal.ink, 0.55);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI); // the lower half of a circle
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(cx - R * 0.28, cy + R - 2, R * 0.56, 10); // foot
+      ctx.fillStyle = rgba(env.pal.ink, 0.3);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, R, R * 0.12, 0, 0, Math.PI * 2); // rim
+      ctx.fill();
+      ctx.lineCap = 'round';
+      const mended = cracks.every((c) => c.done);
+      for (const c of cracks) {
+        c.gold.forEach((g, i) => {
+          if (g) c.gold[i] = g = Math.min(1, g + dt * 1.2); // gold flows in over about a second
+          ctx.strokeStyle = g ? rgba('#e0b04a', g * (mended ? 0.8 + 0.2 * Math.sin(t * 1.5 + i) : 1)) : rgba(env.pal.bg1, 0.9);
+          ctx.lineWidth = g ? 3.5 : 1.6;
+          ctx.beginPath();
+          ctx.moveTo(c.pts[i][0], c.pts[i][1]);
+          ctx.lineTo(c.pts[i + 1][0], c.pts[i + 1][1]);
+          ctx.stroke();
+        });
+      }
+    },
+  };
+}
+
+// ---------- name and let pass: a touched thought gets a label and dissolves ----------
+
+const NOTES = ['planning', 'remembering', 'worrying', 'wanting', 'judging'];
+
+function noting(env) {
+  const list = [];
+  let spawn = 2, word = Math.floor(rand(0, NOTES.length));
+  const add = (x) => list.push({ x, y: rand(0.15, 0.85) * env.h, r: rand(26, 40), vx: rand(6, 12), phase: rand(0, 6), named: null, age: 0 });
+  for (let i = 0; i < 5; i++) add(rand(0.05, 0.85) * env.w);
+  return {
+    down(x, y) {
+      const b = list.find((c) => !c.named && Math.hypot(c.x - x, c.y - y) < c.r * 1.3);
+      if (!b) return;
+      b.named = NOTES[word++ % NOTES.length]; // the labels come round in turn
+      env.sound.pluck(x / env.w);
+    },
+    frame(ctx, dt, t) {
+      spawn -= dt;
+      if (spawn < 0 && list.filter((c) => !c.named).length < 6) { add(-50); spawn = rand(3, 6); }
+      ctx.textAlign = 'center';
+      ctx.font = '18px "Iowan Old Style", Palatino, Georgia, serif';
+      for (let i = list.length - 1; i >= 0; i--) {
+        const b = list[i];
+        b.x += b.vx * dt;
+        b.y += Math.sin(t * 0.4 + b.phase) * 4 * dt;
+        if (b.named) { b.age += dt; b.y -= 8 * dt; }
+        const fade = 1 - b.age / 4; // a named thought is gone in 4 s
+        if (fade <= 0 || b.x > env.w + 60) { list.splice(i, 1); continue; }
+        const r = b.r * (1 + b.age * 0.25);
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+        g.addColorStop(0, rgba(env.pal.ink, 0.3 * fade));
+        g.addColorStop(1, rgba(env.pal.ink, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(b.x - r, b.y - r, r * 2, r * 2);
+        if (b.named) {
+          ctx.fillStyle = rgba(env.pal.ink, Math.min(1, b.age / 0.6) * fade);
+          ctx.fillText(b.named, b.x, b.y + 6);
+        }
+      }
+    },
+  };
+}
+
 // Early games suit the light sky at the start of a session; the others are
 // drawn for the darker sky in the middle of it.
 const DEFS = {
@@ -631,6 +996,14 @@ const DEFS = {
   embers: [{ title: 'Embers', hint: 'hold near the embers to warm them' }, embers],
   constellation: [{ title: 'Constellation', hint: 'touch stars to join them' }, constellation],
   lightsOut: [{ title: 'Lights out', hint: 'touch a window to dim it' }, lightsOut],
+  branch: [{ title: 'Branch', hint: 'hold to grow; let go to rest', early: true }, branch],
+  bowl: [{ title: 'Singing bowl', hint: 'circle the rim, slowly' }, bowl],
+  candle: [{ title: 'Candle', hint: 'watch it burn down' }, candle],
+  water: [{ title: 'Like water', hint: 'place stones; the water finds a way · after the Tao Te Ching', early: true, high: true,
+    lines: ['Water does not argue with the stone.', 'It goes around, and keeps going.'] }, water],
+  kintsugi: [{ title: 'Mend with gold', hint: 'trace the cracks slowly · kintsugi, a Japanese repair craft', early: true, high: true,
+    lines: ['This bowl broke. It happens to bowls.', 'The mend is not hidden. It becomes part of the bowl.'] }, kintsugi],
+  noting: [{ title: 'Name and let pass', hint: 'touch a thought to name it · from Burmese insight meditation' }, noting],
 };
 
 // One entry per game: its title and hint for the index pages, early for the

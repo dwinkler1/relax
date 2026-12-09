@@ -181,6 +181,8 @@ body {
   pointer-events: none;
 }
 .over.low { display: grid; place-content: end center; }
+.over.high { place-content: start center; }
+.over.high p { font-size: 1.05rem; }
 .over button { pointer-events: auto; }
 .lines .pill { justify-self: center; }
 .tone-dot, .bell {
@@ -215,6 +217,7 @@ body {
 .lines .ease { margin-top: -0.4rem; font-family: var(--sans); font-size: 0.9rem; }
 .lines .ease.on { opacity: 0.7; }
 .card footer a { color: inherit; text-underline-offset: 3px; }
+.card footer span { text-align: center; } /* a hint that wraps stays centred */
 
 /* ---------- games ---------- */
 

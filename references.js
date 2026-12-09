@@ -25,6 +25,11 @@ export const REFS = {
   'Fuel for the fire': [['Marcus Aurelius, Meditations 5.20', MED + 'V']],
   'Drawing circles in': [['Hierocles the Stoic (Wikipedia)', 'https://en.wikipedia.org/wiki/Hierocles_(Stoic)']],
 
+  // Games
+  'Like water': [['Tao Te Ching, chapters 8 and 78, translated by James Legge', 'https://www.gutenberg.org/ebooks/216']],
+  'Mend with gold': [['Kintsugi (Wikipedia)', 'https://en.wikipedia.org/wiki/Kintsugi']],
+  'Name and let pass': [['Mahasi Sayadaw, teacher of the noting method (Wikipedia)', 'https://en.wikipedia.org/wiki/Mahasi_Sayadaw']],
+
   // Breathing and body
   'Double-inhale sigh': [['Balban et al. 2023, Cell Reports Medicine', doi('10.1016/j.xcrm.2022.100895')]],
   'Tense and let go': [['Toussaint et al. 2021, Evidence-Based Complementary and Alternative Medicine', doi('10.1155/2021/5924040')]],

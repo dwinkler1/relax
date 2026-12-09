@@ -10,27 +10,34 @@ import { GAMES, canvasCard } from './games.js';
 // Each phase: [label, seconds, orb scale from, orb scale to]. Optional fields:
 // kicker replaces "breathe"; lines shows one sentence per full cycle; hum plays
 // a steady tone to hum along with; air: false turns off the breath sound.
+// Every card waits LEAD seconds before its first phase, with the orb still and
+// intro (a summary of the pattern) in place of the phase label, so the
+// exercise can be understood before it starts. Without intro the first phase's
+// label is shown; lead overrides the wait.
+const LEAD = 3;
 const SMALL = 0.55;
 const SKIP_HOLD = ' · skip the hold if it is uncomfortable';
 const BREATHS = {
-  box: { title: 'Box breath', hint: 'four counts each side' + SKIP_HOLD, phases: [
+  box: { title: 'Box breath', intro: 'four counts each side', hint: 'four counts each side' + SKIP_HOLD, phases: [
     ['breathe in', 4, SMALL, 1], ['hold', 4, 1, 1], ['breathe out', 4, 1, SMALL], ['rest', 4, SMALL, SMALL]] },
-  even: { title: 'Even breath', hint: 'five in, five out', phases: [
+  even: { title: 'Even breath', intro: 'five in, five out', hint: 'five in, five out', phases: [
     ['breathe in', 5, SMALL, 1], ['breathe out', 5, 1, SMALL]] },
-  sigh: { title: 'Double-inhale sigh', hint: 'keep it gentle · if you feel light-headed, breathe normally', phases: [
+  sigh: { title: 'Double-inhale sigh', intro: 'two breaths in, one long breath out', hint: 'keep it gentle · if you feel light-headed, breathe normally', phases: [
     ['breathe in', 3, SMALL, 0.88], ['sip a little more air', 1, 0.88, 1], ['long breath out', 6, 1, SMALL]] },
-  tense: { title: 'Tense and let go', kicker: 'body', air: false,
+  // Each instruction stands still for 1 s before its 5 s count begins, so it
+  // can be read first; with the 2 s lead, the first one gets 3 s.
+  tense: { title: 'Tense and let go', kicker: 'body', air: false, lead: 2,
     hint: 'about half strength · skip any part that hurts', phases: [
-    ['make two fists', 5, 1, 0.6], ['let go', 15, 0.6, 1],
-    ['lift your shoulders', 5, 1, 0.6], ['let go', 15, 0.6, 1],
-    ['scrunch your face', 5, 1, 0.6], ['let go', 15, 0.6, 1]] },
-  long: { title: 'Long exhale', hint: 'four in, six out', phases: [
+    ['make two fists', 1, 1, 1], ['make two fists', 5, 1, 0.6], ['let go', 15, 0.6, 1],
+    ['lift your shoulders', 1, 1, 1], ['lift your shoulders', 5, 1, 0.6], ['let go', 15, 0.6, 1],
+    ['scrunch your face', 1, 1, 1], ['scrunch your face', 5, 1, 0.6], ['let go', 15, 0.6, 1]] },
+  long: { title: 'Long exhale', intro: 'four in, six out', hint: 'four in, six out', phases: [
     ['breathe in', 4, SMALL, 1], ['let it go', 6, 1, SMALL]] },
-  '478': { title: 'Four, seven, eight', hint: 'in four, hold seven, out eight' + SKIP_HOLD, phases: [
+  '478': { title: 'Four, seven, eight', intro: 'in four, hold seven, out eight', hint: 'in four, hold seven, out eight' + SKIP_HOLD, phases: [
     ['breathe in', 4, SMALL, 1], ['hold', 7, 1, 1], ['breathe out', 8, 1, SMALL]] },
-  hum: { title: 'Hum along', hum: true, hint: 'hum only as long as is comfortable', phases: [
+  hum: { title: 'Hum along', hum: true, intro: 'breathe in, then hum the breath out', hint: 'hum only as long as is comfortable', phases: [
     ['in through the nose', 4, SMALL, 1], ['hum out', 8, 1, SMALL]] },
-  kindness: { title: 'Widening kindness', hint: 'loving-kindness (metta), a Buddhist practice',
+  kindness: { title: 'Widening kindness', intro: 'one wish with each breath', hint: 'loving-kindness (metta), a Buddhist practice',
     phases: [['breathe in', 4, SMALL, 1], ['breathe out', 6, 1, SMALL]],
     lines: [
       'May I be at ease tonight.',
@@ -41,7 +48,7 @@ const BREATHS = {
 const EARLY_BREATHS = ['box', 'even', 'sigh', 'tense'].map((k) => BREATHS[k]);
 const LATE_BREATHS = ['long', '478', 'hum', 'kindness'].map((k) => BREATHS[k]);
 
-function breath({ title, hint, phases, kicker = 'breathe', lines, hum, air = true }) {
+function breath({ title, hint, phases, kicker = 'breathe', lines, hum, air = true, lead = LEAD, intro }) {
   const total = phases.reduce((s, p) => s + p[1], 0);
   const orb = h('div', { class: 'orb' });
   const label = h('div', { class: 'phase' });
@@ -51,7 +58,8 @@ function breath({ title, hint, phases, kicker = 'breathe', lines, hum, air = tru
   let raf, t0, shown, said;
 
   function frame(now) {
-    const elapsed = (now - t0) / 1000;
+    const since = (now - t0) / 1000;
+    const elapsed = Math.max(0, since - lead);
     let t = elapsed % total;
     let i = 0;
     while (t > phases[i][1]) t -= phases[i++][1];
@@ -60,9 +68,10 @@ function breath({ title, hint, phases, kicker = 'breathe', lines, hum, air = tru
     const scale = from + (to - from) * p;
     orb.style.transform = `scale(${scale})`;
     if (air) sound.breath((scale - SMALL) / (1 - SMALL)); // a soft rush of air that follows the orb
-    if (shown !== i) {
-      shown = i;
-      label.textContent = text;
+    const words = since < lead && intro ? intro : text;
+    if (shown !== words) { // fade only when the words change, not on every phase
+      shown = words;
+      label.textContent = words;
       label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
     }
     const cycle = Math.floor(elapsed / total);
@@ -77,7 +86,7 @@ function breath({ title, hint, phases, kicker = 'breathe', lines, hum, air = tru
   return {
     el,
     start() {
-      t0 = performance.now(); shown = said = -1;
+      t0 = performance.now(); shown = null; said = -1;
       if (hum) sound.hum(true);
       raf = requestAnimationFrame(frame);
     },
@@ -180,17 +189,29 @@ function text({ title, lines, hint = '', lead, ease, more }, kicker = 'read slow
       h('a', { href: more, target: '_blank', rel: 'noopener noreferrer' }, 'read about it'));
   }
   const all = [...intro, ...ps];
-  let timers = [];
+  // When each line appears, in ms after the card arrives: the framing lines
+  // 3 s apart, then the rest after the lead has stood alone for a while.
+  const wait = intro.length ? LEAD_HOLD : 0;
+  const at = [...intro.map((_, i) => 900 + i * 3000), ...ps.map((_, i) => 900 + wait + i * gap)];
+  let next = 0, timer, downAt = null;
+  function reveal() {
+    clearTimeout(timer);
+    if (next >= all.length) return;
+    all[next++].classList.add('on');
+    if (next < all.length) timer = setTimeout(reveal, at[next] - at[next - 1]);
+  }
+  // A tap anywhere on the card brings the next line in at once; the lines
+  // after it keep their usual spacing. A drag (the feed's swipe) is not a tap.
+  el.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+  el.addEventListener('click', (e) => {
+    if (!el.classList.contains('active') || e.target.closest('button, a')) return;
+    if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 10) return;
+    reveal();
+  });
   return {
     el,
-    start() {
-      const wait = intro.length ? LEAD_HOLD : 0;
-      timers = [
-        ...intro.map((p, i) => setTimeout(() => p.classList.add('on'), 900 + i * 3000)),
-        ...ps.map((p, i) => setTimeout(() => p.classList.add('on'), 900 + wait + i * gap)),
-      ];
-    },
-    stop() { timers.forEach(clearTimeout); all.forEach((p) => p.classList.remove('on')); },
+    start() { next = 0; timer = setTimeout(reveal, at[0]); },
+    stop() { clearTimeout(timer); all.forEach((p) => p.classList.remove('on')); },
   };
 }
 
@@ -583,14 +604,7 @@ function heart() {
       },
     };
   });
-  const ps = HEART.lines.map((l) => h('p', {}, l));
-  card.el.querySelector('.stage').append(h('div', { class: 'lines over' }, ...ps));
-  let timers = [];
-  return {
-    el: card.el,
-    start(pal) { card.start(pal); timers = ps.map((p, i) => setTimeout(() => p.classList.add('on'), 900 + i * QUESTION_GAP)); },
-    stop() { card.stop(); timers.forEach(clearTimeout); ps.forEach((p) => p.classList.remove('on')); },
-  };
+  return card;
 }
 
 // Picks a card that was not shown recently. The titles of recent picks are

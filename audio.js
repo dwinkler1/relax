@@ -12,6 +12,7 @@ let holds = 0; // cards currently asking for the ambient bed to be silent
 let horizon = 0; // audio time up to which brook bubbles are already scheduled
 let ticker, chimeTimer;
 let humWanted = false, humOsc, humGain;
+let singGain; // the singing bowl's tone, created on first use and left running at zero
 
 const PAD = [293.66, 440, 587.33, 659.25]; // D4, A4, D5, E5
 // D major pentatonic over two octaves: any two of these sound consonant.
@@ -220,6 +221,26 @@ export const sound = {
   hum(want) {
     humWanted = want;
     if (ctx) applyHum();
+  },
+
+  // The singing bowl's tone at level 0..1: two sines 1.1 Hz apart, which beat
+  // slowly, and a quiet third harmonic.
+  sing(level) {
+    if (!on) return;
+    if (!singGain) {
+      singGain = ctx.createGain();
+      singGain.gain.value = 0;
+      singGain.connect(master);
+      [[293.66, 1], [294.76, 1], [880.98, 0.25]].forEach(([f, g]) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = f;
+        gain.gain.value = g;
+        osc.connect(gain).connect(singGain);
+        osc.start();
+      });
+    }
+    singGain.gain.setTargetAtTime(level * 0.05, ctx.currentTime, 0.4);
   },
 
   // hold: fade the brook, pad and chime to silence over secs. release: bring
