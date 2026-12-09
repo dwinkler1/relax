@@ -309,4 +309,5 @@ html.doc body { background-attachment: fixed; }
 .doc ul { list-style: none; padding-left: 0; }
 .doc li { margin: 0 0 0.9rem; }
 .doc li b { font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
+.doc li b a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 0.2em; }
 .doc li span, .doc li small { display: block; font-size: 0.85rem; opacity: 0.75; }

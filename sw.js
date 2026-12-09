@@ -1,7 +1,7 @@
 // Offline support. Bump CACHE when the file list changes so old caches are dropped.
 // Install fetches every file past the browser's HTTP cache, so a new version
 // never mixes old and new modules.
-const CACHE = 'dusk-v9';
+const CACHE = 'dusk-v10';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'dom.js', 'cards.js', 'games.js', 'audio.js',
   'cards.html', 'references.html', 'pages.js', 'references.js',
@@ -24,9 +24,10 @@ self.addEventListener('fetch', (e) => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async (cache) => {
-    const hit = await cache.match(request);
+    // A page opened with a query (./?card=Title) is the same file as without one.
+    const hit = await cache.match(request, { ignoreSearch: request.mode === 'navigate' });
     const fresh = fetch(request).then((res) => {
-      if (res.ok) cache.put(request, res.clone());
+      if (res.ok && !new URL(request.url).search) cache.put(request, res.clone());
       return res;
     }).catch(() => hit);
     return hit || fresh;

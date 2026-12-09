@@ -1,7 +1,7 @@
 // Card builders and the session recipe. A card is { el, start(pal), stop() }:
 // start runs when the card glides in, stop when it has left.
 
-import { h, pick, rgba, shell } from "./dom.js";
+import { timely, h, pick, rgba, shell } from "./dom.js";
 import { sound } from "./audio.js";
 import { GAMES, canvasCard } from "./games.js";
 
@@ -159,14 +159,14 @@ function breath({
     if (shown !== words) {
       // fade only when the words change, not on every phase
       shown = words;
-      label.textContent = words;
+      label.textContent = timely(words);
       label.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
     }
     const cycle = Math.floor(elapsed / total);
     if (lines && said !== cycle) {
       // one sentence stays up for a whole breath
       said = cycle;
-      say.textContent = lines[cycle % lines.length];
+      say.textContent = timely(lines[cycle % lines.length]);
       say.animate([{ opacity: 0 }, { opacity: 0.85 }], { duration: 1800 });
     }
     raf = requestAnimationFrame(frame);
@@ -289,7 +289,7 @@ const TEXTS = [
     more: "https://ggia.berkeley.edu/practice/self_compassion_break",
     lines: [
       "This is a hard moment.",
-      "Hard moments are part of being a person. Others feel this tonight too.",
+      "Hard moments are part of being a person. Others feel the same tonight.",
       "Rest a hand somewhere comforting, if you like.",
       "What would you say to a friend who felt this way?",
       "Try saying it to yourself. If it feels like too much, skip it.",
@@ -1188,6 +1188,22 @@ export const CATALOG = [
   { group: "Try tomorrow", cards: PRACTICES },
   { group: "Read slowly", cards: TEXTS },
 ];
+
+// One card by its title, followed by the ending: what a link on the all-cards
+// page opens. Returns null when no card has that title.
+export function single(title, restart) {
+  const { group, cards } = CATALOG.find((g) => g.cards.some((c) => c.title === title)) || {};
+  if (!group) return null;
+  const c = cards.find((k) => k.title === title);
+  const card = c.make ? c.make()
+    : Object.values(BREATHS).includes(c) ? breath(c)
+    : cards === QUESTIONS ? text(c, "ask yourself", QUESTION_GAP)
+    : cards === STOIC ? text(c, `resilience · ${STOIC.indexOf(c) + 1} of ${STOIC.length}`, QUESTION_GAP)
+    : cards === PRACTICES ? text(c, "try tomorrow", QUESTION_GAP)
+    : text(c);
+  card.sky = c.early ? 1 : 4; // light sky for the games drawn for one, dusk for the rest
+  return [card, ending(restart)];
+}
 
 // ---------- session ----------
 

@@ -1,7 +1,7 @@
 // Feed engine: one card per screen, a slow glide between cards, and a session
 // that ends. Native scroll-snap is not used because its speed cannot be set.
 
-import { makeSession } from './cards.js';
+import { makeSession, single } from './cards.js';
 import { sound } from './audio.js';
 
 // Sky colours from late afternoon to night; cards are spread across them in order.
@@ -56,11 +56,15 @@ function go(dir) {
 
 function build() {
   cards.forEach((c) => c.stop());
-  cards = makeSession(build);
+  // A link from the all-cards page (?card=Title) opens that one card; "again"
+  // on the ending then starts an ordinary session.
+  const want = new URLSearchParams(location.search).get('card');
+  if (want) history.replaceState(null, '', location.pathname);
+  cards = (want && single(want, build)) || makeSession(build);
   track.classList.add('dragging'); // jump to the top without a glide
   track.replaceChildren(...cards.map((c) => c.el));
   dots.replaceChildren(...cards.map(() => document.createElement('i')));
-  cards.forEach((c, i) => { c.pal = SKY[Math.round(i * (SKY.length - 1) / (cards.length - 1))]; });
+  cards.forEach((c, i) => { c.pal = SKY[c.sky ?? Math.round(i * (SKY.length - 1) / (cards.length - 1))]; });
   busy = false;
   show(0);
   requestAnimationFrame(() => requestAnimationFrame(() => track.classList.remove('dragging')));

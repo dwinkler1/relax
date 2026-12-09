@@ -23,7 +23,7 @@ function cardsPage() {
   for (const { group, cards, ordered } of CATALOG) {
     main.append(h('h2', {}, `${group} · ${cards.length}`),
       h(ordered ? 'ol' : 'ul', {}, ...cards.map((c) =>
-        h('li', {}, h('b', {}, c.title), h('span', {}, [c.intro, c.hint].filter(Boolean).join(' · '))))));
+        h('li', {}, h('b', {}, h('a', { href: `./?card=${encodeURIComponent(c.title)}` }, c.title)), h('span', {}, [c.intro, c.hint].filter(Boolean).join(' · '))))));
   }
 }
 

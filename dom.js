@@ -1,5 +1,26 @@
 // Small DOM helpers shared by the card modules.
 
+// Card text is written for the evening. timely() rewords its time phrases
+// for the hour on the device's clock:
+//   "tonight" and "this evening" become this morning (05:00 to 11:59), this
+//   afternoon (12:00 to 16:59), this evening (17:00 to 21:59) or tonight;
+//   in the morning, "tomorrow" becomes "today", because the day is still
+//   ahead, and "until morning" becomes "until this afternoon".
+// A capital first letter is kept.
+export function timely(text) {
+  const hour = new Date().getHours();
+  const now = hour < 5 || hour >= 22 ? 'tonight' : hour < 12 ? 'this morning' : hour < 17 ? 'this afternoon' : 'this evening';
+  const swap = (re, to) => { text = text.replace(re, (m) => (m[0] === m[0].toUpperCase() ? to[0].toUpperCase() + to.slice(1) : to)); };
+  if (now === 'this morning') {
+    swap(/\buntil morning\b/gi, 'until this afternoon');
+    swap(/\bin the morning\b/gi, 'this afternoon');
+    swap(/\btomorrow\b/gi, 'today');
+  }
+  swap(/\b(tonight|this evening)\b/gi, now);
+  return text;
+}
+
+// Text children pass through timely().
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -7,7 +28,7 @@ export function h(tag, attrs = {}, ...children) {
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v);
   }
-  el.append(...children);
+  el.append(...children.map((c) => (typeof c === 'string' ? timely(c) : c)));
   return el;
 }
 
