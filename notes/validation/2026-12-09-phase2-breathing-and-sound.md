@@ -7,7 +7,7 @@ The feed draws from 58 cards, up from 48, and the default sound is a synthesised
 | Check | Observed | Expected or comparison |
 |---|---|---|
 | Cards per group | games 4, breathing and body 9, listen 4, ask yourself 14, Stoic course 11, try tomorrow 4, read slowly 12; total 58 | 48 existing + 10 new |
-| 60 generated sessions | 0 errors, 9 cards each, 49 distinct titles | 49 cards can appear between the first and last screens (58 minus 10 Stoic steps not due, plus the due one) |
+| 60 generated sessions | 0 errors, 9 cards each, 49 distinct titles | 49: the 48 cards that can appear on one day (58 minus the 10 Stoic steps not due) plus the end screen's heading |
 | 40 s offline render of brook, pad and bubbles at master gain 0.5 | peak 0.054, RMS 0.014, largest sample-to-sample jump 0.007 | previous pad and hush: peak 0.107, jump 0.0055; full scale is 1.0 |
 | New cards at 375x812, all lines shown | content height at most 373 px in a 567 px stage | content fits the stage |
 | New cards at 320x568, all lines shown | "Follow it down" 324 px and "The space between" 313 px in a 323 px stage, after shrinking the circle; "Widening kindness" 339 px, of which the surplus is reserved blank space | content fits the stage |
