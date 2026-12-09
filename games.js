@@ -327,9 +327,11 @@ function grass(env) {
 // ---------- cairn: stones settle onto a stack that cannot fall ----------
 
 const CAIRN_MAX = 7; // stones in the stack before the lowest sinks away
+const CAIRN_NOTES = [0, 2, 4, 1, 3]; // positions in the pentatonic scale: D, F sharp, B, E, A
 
 function cairn(env) {
   const stones = [];
+  let placed = 0;
   const standing = () => stones.filter((s) => !s.sink);
   const add = (fall) => stones.push({
     w: rand(0.2, 0.34) * env.w * (1 - standing().length * 0.07), h: rand(20, 32),
@@ -337,9 +339,11 @@ function cairn(env) {
   add(false);
   add(false);
   return {
-    down(x) {
+    down() {
       add(true);
-      env.sound.pluck(x / env.w);
+      // Taps land in the same place, so the note cannot come from position:
+      // each stone takes the next of five notes instead.
+      env.sound.note(env.sound.scale[CAIRN_NOTES[placed++ % CAIRN_NOTES.length]]);
       if (standing().length > CAIRN_MAX) standing()[0].sink = true;
     },
     frame(ctx, dt) {
