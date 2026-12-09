@@ -2,7 +2,13 @@
 // chime. No audio files. Off until the user turns it on, which also satisfies
 // browser autoplay rules.
 //
-// Nothing here plays below about 290 Hz, because phone speakers carry little
+// Design rules, each from the studies listed on the references page:
+//   - quiet, with no sudden changes in level (loudness drives arousal);
+//   - no pulse and few events (sleep music is slower and sparser);
+//   - dark: little energy from 2.5 to 5.5 kHz, where sounds are rated harshest;
+//   - consonant: no two sustained notes within one critical band of each other;
+//   - it stops by itself (all-night noise may disturb sleep).
+// Nothing plays below about 290 Hz, because phone speakers carry little
 // under 300 Hz. An earlier version used a 110 Hz drone and looped brown noise,
 // whose sub-bass and loop seam crackled on laptop speakers.
 
@@ -12,9 +18,17 @@ let holds = 0; // cards currently asking for the ambient bed to be silent
 let horizon = 0; // audio time up to which brook bubbles are already scheduled
 let ticker, chimeTimer;
 let humWanted = false, humOsc, humGain;
+let offTimer;
+let voices = []; // touch notes still sounding, oldest first
+let lastNote = 0;
 let singGain; // the singing bowl's tone, created on first use and left running at zero
 
-const PAD = [293.66, 440, 587.33, 659.25]; // D4, A4, D5, E5
+// D4, A4, D5: a fifth and an octave. An earlier E5 sat 72 Hz from D5, inside
+// one critical band, which makes two sustained tones sound rough.
+const PAD = [293.66, 440, 587.33];
+const AUTO_OFF = 30 * 60 * 1000; // ms of play before the sound fades out
+const MAX_VOICES = 4; // touch notes heard at once; listeners follow about three
+const NOTE_GAP = 0.12; // s between touch notes, so a fast drag is not a smear
 // D major pentatonic over two octaves: any two of these sound consonant.
 const SCALE = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880, 987.77];
 
@@ -37,17 +51,22 @@ function filter(ac, type, freq, q) {
   return f;
 }
 
-// One sine note with a soft attack and a long tail.
+// Higher notes get less gain, about 3 dB an octave above D4, because the ear
+// is more sensitive toward 2 to 5 kHz and bright sounds are rated as tenser.
+const taper = (freq) => Math.sqrt(PAD[0] / Math.max(PAD[0], freq));
+
+// One sine note with a soft attack and a long tail. Returns its gain node.
 function ping(ac, dest, t, freq, peak, decay, attack = 0.06) {
   const osc = ac.createOscillator();
   const gain = ac.createGain();
   osc.frequency.value = freq;
   gain.gain.setValueAtTime(0, t);
-  gain.gain.linearRampToValueAtTime(peak, t + attack);
+  gain.gain.linearRampToValueAtTime(peak * taper(freq), t + attack);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + decay);
   osc.connect(gain).connect(dest);
   osc.start(t);
   osc.stop(t + decay + 0.1);
+  return gain;
 }
 
 // A brook's "bubbles": short quiet sines that rise in pitch. Their density
@@ -56,7 +75,7 @@ function ping(ac, dest, t, freq, peak, decay, attack = 0.06) {
 export function babble(ac, dest, from, to) {
   let t = from;
   for (;;) {
-    const rate = 1.5 + 4.5 * (0.5 + 0.5 * Math.sin(t * 0.55)); // bubbles a second
+    const rate = 0.8 + 2.2 * (0.5 + 0.5 * Math.sin(t * 0.55)); // 0.8 to 3 bubbles a second, at irregular times
     t += -Math.log(1 - Math.random()) / rate;
     if (t >= to) return;
     const f = rand(450, 1000);
@@ -94,8 +113,8 @@ export function graph(ac) {
     const gain = ac.createGain();
     osc.frequency.value = f;
     osc.detune.value = (i % 2 ? 3 : -3);
-    gain.gain.value = [0.02, 0.02, 0.01, 0.006][i];
-    lfo(ac, gain.gain, 0.03 + i * 0.013, gain.gain.value * 0.6); // each voice swells at its own pace
+    gain.gain.value = [0.02, 0.02, 0.01][i];
+    lfo(ac, gain.gain, 0.03 + i * 0.013, gain.gain.value * 0.4); // each voice swells a little, at its own pace
     osc.connect(gain).connect(warm);
     osc.start();
   });
@@ -116,8 +135,8 @@ export function graph(ac) {
     filters.reduce((node, f) => node.connect(f), noise).connect(g).connect(bed);
     return g;
   };
-  band(0.022, 0.07, 0.008, filter(ac, 'highpass', 500), filter(ac, 'lowpass', 2400)); // the body of the water
-  band(0.005, 0.19, 0.003, filter(ac, 'bandpass', 3200, 0.8)); // a thinner trickle above it
+  band(0.022, 0.07, 0.008, filter(ac, 'highpass', 500), filter(ac, 'lowpass', 1800)); // the body of the water
+  band(0.005, 0.19, 0.003, filter(ac, 'bandpass', 1900, 0.8), filter(ac, 'lowpass', 2500)); // a thinner trickle above it
   const air = band(0, 0, 0, filter(ac, 'highpass', 300), filter(ac, 'lowpass', 900));
 
   const soft = filter(ac, 'lowpass', 1800);
@@ -180,7 +199,12 @@ export const sound = {
     on = !on;
     clearInterval(ticker);
     clearTimeout(chimeTimer);
+    clearTimeout(offTimer);
     if (on) {
+      offTimer = setTimeout(() => { // fade over a minute, then switch off
+        ramp(master.gain, 0, 60);
+        offTimer = setTimeout(() => { if (on) sound.toggle(); }, 61000);
+      }, AUTO_OFF);
       ctx.resume();
       ramp(master.gain, 0.5, 4);
       topUp();
@@ -194,8 +218,20 @@ export const sound = {
   },
 
   // A note that a card plays itself; it sounds even while the bed is held.
+  // At most MAX_VOICES are heard: a new note fades the oldest out, and a note
+  // within NOTE_GAP of the last one is dropped.
   note(freq, peak = 0.07, decay = 2.2) {
-    if (on) ping(ctx, master, ctx.currentTime, freq, peak, decay);
+    if (!on) return;
+    const t = ctx.currentTime;
+    if (t - lastNote < NOTE_GAP) return;
+    lastNote = t;
+    voices = voices.filter((v) => v.end > t);
+    while (voices.length >= MAX_VOICES) {
+      const old = voices.shift().gain.gain;
+      old.cancelScheduledValues(t);
+      old.setTargetAtTime(0, t, 0.05);
+    }
+    voices.push({ gain: ping(ctx, master, t, freq, peak, decay), end: t + decay });
   },
 
   // A soft note for touches in the games; pos in 0..1 picks the pitch.
@@ -203,13 +239,15 @@ export const sound = {
     this.note(SCALE[Math.min(5, Math.floor(pos * 6))]);
   },
 
-  // One bell: a fundamental and two quieter partials that die away sooner.
+  // One bell: a fundamental and two quieter harmonics that die away sooner.
+  // The partials are exact multiples; listeners prefer harmonic spectra to
+  // the inharmonic ones of a real bell.
   bell() {
     if (!on) return;
     const t = ctx.currentTime;
-    ping(ctx, master, t, 440, 0.05, 12, 0.02);
-    ping(ctx, master, t, 880, 0.018, 7, 0.02);
-    ping(ctx, master, t, 1214, 0.01, 4, 0.02);
+    ping(ctx, master, t, 440, 0.05, 12, 0.03);
+    ping(ctx, master, t, 880, 0.018, 5, 0.03);
+    ping(ctx, master, t, 1320, 0.01, 3, 0.03);
   },
 
   // The breathing card calls this every frame with the orb's size, 0..1.
