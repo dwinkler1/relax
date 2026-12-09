@@ -1,8 +1,10 @@
 # Dusk card plan: 48 new cards (2026-12-09)
 
-Status: phase 1 is built (23 of its 24 cards); phases 2 to 4 are proposals. Card copy for unbuilt cards is draft wording to edit.
+Status: phases 1 and 2 are built (23 of 24 and 10 of 10 cards); phases 3 and 4 are proposals. Card copy for unbuilt cards is draft wording to edit.
 
 Phase 1 departures from this plan: P9 "Five things here" was not built because it repeats the existing "Four small things" meditation. P7 links the Kaiser Permanente page, not the veterans' page, which opens a crisis-line pop-up. C2 was checked against the Giles translation on Wikisource and its last line matches the text's own moral. The existing "On loan" step is now credited to Epictetus (Enchiridion 11), not Seneca.
+
+Phase 2 departures: rain as an alternative background sound is not built, because it needs a control for choosing between sounds that this plan does not specify. Box breath and 4-7-8 are kept. A2 "Five notes" puts both of its lines in the footer hint. The sound changes are all built except the rain option; none has been judged by ear.
 
 Rule for conflicting studies, set on 2026-12-09: rely on the paper in the higher-ranked journal. Wikipedia is acceptable as a source.
 

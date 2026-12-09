@@ -449,7 +449,7 @@ const FAR = { title: 'The farthest sound', hint: 'the sound comes back when you 
 const BELL = { title: 'Follow it down', hint: 'tap the circle when the bell is gone', make: bell, lines: [
   'One bell. Follow it until it is gone.',
   'Tap the moment you can no longer hear it.'] };
-const SPACE = { title: 'The space between', hint: 'ma, a Japanese word for the interval between things', make: space, lines: [
+const SPACE = { title: 'The space between', hint: 'ma: Japanese for the gap between things', make: space, lines: [
   'Listen for the gap between the notes.',
   'The silence is part of the music, not a wait for more.',
   'Leave a little space before the next thing.'] };

@@ -185,7 +185,7 @@ body {
 .lines .pill { justify-self: center; }
 .tone-dot, .bell {
   justify-self: center;
-  width: 5rem;
+  width: min(5rem, 9vh); /* scaled to the screen height so the lines below fit on a short phone */
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -195,7 +195,7 @@ body {
     color-mix(in srgb, var(--accent) 60%, transparent) 70%);
   opacity: 0.15;
 }
-.bell { width: 7rem; cursor: pointer; }
+.bell { width: min(7rem, 11vh); cursor: pointer; }
 
 /* ---------- text meditation ---------- */
 
