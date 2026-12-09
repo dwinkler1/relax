@@ -34,7 +34,7 @@ A linked card opens alone, followed by the ending; "begin again" there starts an
 | Row | Content |
 |---|---|
 | Result | All eight items built and committed |
-| Needs you | Read the morning wording; decide about the evening-only lines below |
+| Needs you | Read the morning wording |
 | Changed | `games.js`, `cards.js`, `dom.js`, `app.js`, `pages.js`, `styles.css`, `references.js`, `sw.js`, `.nojekyll` |
 | Checked | The table above |
 | Cold read | Morning wording listed in full during the check; one awkward line fixed |
@@ -42,4 +42,4 @@ A linked card opens alone, followed by the ending; "begin again" there starts an
 | Empirical effect | None |
 | Lessons | None |
 
-Lines that still assume evening at any hour: "Let that be what the day ends on", "Now close the account without scolding, and sleep", "Worries feel urgent at night", "the whole town at night", "well before bed", and the "CBT for sleep" hint.
+Five evening-only lines were then reworded so they read the same at any hour: "Carry it with you from here", "the whole town" with "the houses are dust", "without scolding, and rest", "Worries feel urgent in the moment. Most of them can wait", and the hint "CBT: write it down". "Well before bed" stays: it is advice about when to schedule worry time and holds at any hour.

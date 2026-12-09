@@ -228,7 +228,7 @@ const TEXTS = [
       "Think of one small good thing from today.",
       "It can be very small. A warm drink. A kind word.",
       "Stay with it for one breath.",
-      "Let that be what the day ends on.",
+      "Carry it with you from here.",
     ],
   },
   {
@@ -551,7 +551,7 @@ const QUESTIONS = [
   },
   {
     title: "Tomorrow’s list",
-    hint: "CBT for sleep",
+    hint: "CBT: write it down",
     more: "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/how-to-fall-asleep-faster-and-sleep-better/",
     lead: "Is anything still open from today?",
     ease: NOTHING,
@@ -617,8 +617,8 @@ const STOIC = [
     title: "The view from above",
     hint: "after Marcus Aurelius",
     lines: [
-      "See this room from the ceiling. Then the street. Then the whole town at night.",
-      "Keep rising until the coast is a line and the lights are dust.",
+      "See this room from the ceiling. Then the street. Then the whole town.",
+      "Keep rising until the coast is a line and the houses are dust.",
       "Your trouble is down there. It is real, and it is small.",
       "Tomorrow: when the day crowds in, rise once to this height.",
     ],
@@ -650,7 +650,7 @@ const STOIC = [
       "What did I do well today?",
       "Where did I lose my calm?",
       "What would I do differently?",
-      "Now close the account without scolding, and sleep.",
+      "Now close the account without scolding, and rest.",
     ],
   },
   {
@@ -715,7 +715,7 @@ const PRACTICES = [
     hint: "CBT: worry time",
     more: NHS_CBT + "tackling-your-worries/",
     lines: [
-      "Worries feel urgent at night. Most of them keep until daylight.",
+      "Worries feel urgent in the moment. Most of them can wait.",
       "You do not have to solve this one now.",
       "Tell it: not now, I will come back to you.",
       "Tomorrow: pick fifteen minutes in the day to worry on purpose, well before bed.",
