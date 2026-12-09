@@ -13,9 +13,12 @@ const PACE = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0
 
 // lines: optional sentences that fade in over the canvas, centred, or along
 // its top edge when high is set. Touches pass through them.
-export function canvasCard({ kicker = 'play', title, hint, lines = [], high }, setup) {
+// clear: the game draws its own stars, so the background stars are kept out
+// of its play area (app.js reads data-clear).
+export function canvasCard({ kicker = 'play', title, hint, lines = [], high, clear }, setup) {
   const canvas = h('canvas', { 'data-play': '' }); // data-play: touches here do not scroll the feed
   const el = shell({ kicker, title, hint }, canvas);
+  if (clear) canvas.dataset.clear = '';
   const ps = lines.map((l) => h('p', {}, l));
   if (ps.length) el.querySelector('.stage').append(h('div', { class: 'lines over' + (high ? ' high' : '') }, ...ps));
   const ctx = canvas.getContext('2d');
@@ -1075,7 +1078,7 @@ const DEFS = {
   tide: [{ title: 'Tide', hint: 'breathe in as the water rises' }, tide],
   fireflies: [{ title: 'Fireflies', hint: 'rest a finger and stay still' }, fireflies],
   embers: [{ title: 'Embers', hint: 'hold near the embers to warm them' }, embers],
-  constellation: [{ title: 'Constellation', hint: 'touch stars to join them' }, constellation],
+  constellation: [{ title: 'Constellation', hint: 'touch stars to join them', clear: true }, constellation],
   lightsOut: [{ title: 'Lights out', hint: 'touch a window to dim it' }, lightsOut],
   branch: [{ title: 'Branch', hint: 'hold to grow; let go to rest', early: true }, branch],
   bowl: [{ title: 'Singing bowl', hint: 'circle the rim, slowly' }, bowl],

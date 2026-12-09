@@ -29,7 +29,9 @@ const themeMeta = document.querySelector('meta[name="theme-color"]');
 
 // Seventy stars at fixed random places, denser toward the top of the screen.
 // Each glows and dims at its own pace (4 to 9 s); styles.css holds the rest.
-document.getElementById('stars').append(...Array.from({ length: 70 }, () => {
+const starLayer = document.getElementById('stars');
+let starTimer;
+starLayer.append(...Array.from({ length: 70 }, () => {
   const s = document.createElement('i');
   const size = 1 + Math.random() * 1.8;
   s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() ** 1.6 * 100}%;width:${size}px;height:${size}px;`
@@ -51,7 +53,21 @@ function show(i) {
   index = i;
   const card = cards[i];
   for (const [k, v] of Object.entries(card.pal)) root.style.setProperty(`--${k}`, v);
-  root.style.setProperty('--stars', STARS[SKY.indexOf(card.pal)] ?? 0);
+  // Background stars: on a card whose game draws its own stars (data-clear)
+  // they are hidden while the card glides in, then come back everywhere but
+  // the play area, which is cut out of the star layer.
+  const glow = STARS[SKY.indexOf(card.pal)] ?? 0;
+  const own = card.el.querySelector('[data-clear]');
+  clearTimeout(starTimer);
+  starLayer.style.clipPath = '';
+  root.style.setProperty('--stars', own ? 0 : glow);
+  if (own) starTimer = setTimeout(() => {
+    const r = own.getBoundingClientRect();
+    const [l, t, rt, b] = [r.left, r.top, r.right, r.bottom].map((v) => `${Math.round(v)}px`);
+    // The whole screen, then the play area: with evenodd the second is a hole.
+    starLayer.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${l} ${t}, ${rt} ${t}, ${rt} ${b}, ${l} ${b}, ${l} ${t})`;
+    root.style.setProperty('--stars', glow);
+  }, moveMs() + 100);
   themeMeta.content = card.pal.bg1;
   cards.forEach((c, j) => c.el.classList.toggle('active', j === i));
   [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
