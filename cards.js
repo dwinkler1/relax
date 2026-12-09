@@ -289,10 +289,11 @@ const TEXTS = [
     more: "https://ggia.berkeley.edu/practice/self_compassion_break",
     lines: [
       "This is a hard moment.",
-      "Hard moments are part of being a person. Others feel the same tonight.",
+      "Hard moments are part of being a person. Others feel this too.",
       "Rest a hand somewhere comforting, if you like.",
       "What would you say to a friend who felt this way?",
-      "Try saying it to yourself. If it feels like too much, skip it.",
+      "Say it to yourself, out loud.",
+      "If that is too much, just think it.",
     ],
   },
   {
