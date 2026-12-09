@@ -1,6 +1,10 @@
 # Dusk card plan: 48 new cards (2026-12-09)
 
-Status: proposal. Nothing here is built. Card copy is draft wording to edit.
+Status: phase 1 is built (23 of its 24 cards); phases 2 to 4 are proposals. Card copy for unbuilt cards is draft wording to edit.
+
+Phase 1 departures from this plan: P9 "Five things here" was not built because it repeats the existing "Four small things" meditation. P7 links the Kaiser Permanente page, not the veterans' page, which opens a crisis-line pop-up. C2 was checked against the Giles translation on Wikisource and its last line matches the text's own moral. The existing "On loan" step is now credited to Epictetus (Enchiridion 11), not Seneca.
+
+Rule for conflicting studies, set on 2026-12-09: rely on the paper in the higher-ranked journal. Wikipedia is acceptable as a source.
 
 Six research passes produced 78 candidates (Stoicism, other contemplative traditions, psychology, breathing and body, sound, games and feed design). This plan keeps 48, merges 5 duplicates, and holds or rejects the rest with reasons.
 

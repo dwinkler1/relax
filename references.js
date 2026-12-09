@@ -1,0 +1,65 @@
+// Sources for the references page. REFS is keyed by card title as it appears
+// in cards.js; each entry is [label, url]. A card's own "read about it" link
+// is added by pages.js and is not repeated here. RESEARCH lists studies that
+// shaped a whole group of cards.
+
+const MED = 'https://en.wikisource.org/wiki/The_Thoughts_of_the_Emperor_Marcus_Aurelius_Antoninus/Book_';
+const LETTER = 'https://en.wikisource.org/wiki/Moral_letters_to_Lucilius/Letter_';
+const ENCH = 'https://classics.mit.edu/Epictetus/epicench.html';
+const DBT_WIKI = 'https://en.wikipedia.org/wiki/Dialectical_behavior_therapy';
+const doi = (id) => `https://doi.org/${id}`;
+
+export const REFS = {
+  // Stoic course
+  'What is yours': [['Epictetus, Enchiridion 1', ENCH]],
+  'The pause': [['Epictetus, Enchiridion 20', ENCH]],
+  'Rehearsal': [['Seneca, Letters to Lucilius 91', LETTER + '91']],
+  'The view from above': [['Marcus Aurelius, Meditations 9.30', MED + 'IX']],
+  'On loan': [['Epictetus, Enchiridion 11', ENCH]],
+  'A little cold': [['Seneca, Letters to Lucilius 18', LETTER + '18']],
+  'Closing the account': [['Seneca, On Anger 3.36', 'https://en.wikisource.org/wiki/Of_Anger/Book_III']],
+  'If nothing prevents': [
+    ['Seneca, On Tranquillity of Mind 13', 'https://en.wikisource.org/wiki/Of_Peace_of_Mind'],
+    ['Epictetus, Enchiridion 4', ENCH]],
+  'Plain description': [['Marcus Aurelius, Meditations 6.13', MED + 'VI']],
+  'Fuel for the fire': [['Marcus Aurelius, Meditations 5.20', MED + 'V']],
+  'Drawing circles in': [['Hierocles the Stoic (Wikipedia)', 'https://en.wikipedia.org/wiki/Hierocles_(Stoic)']],
+
+  // Ask yourself
+  'Check the facts': [['Dialectical behavior therapy (Wikipedia)', DBT_WIKI]],
+  'Two voices and a third': [['Dialectical behavior therapy (Wikipedia)', DBT_WIKI]],
+  'Fears ahead of time': [['Seneca, Letters to Lucilius 13', LETTER + '13']],
+  'The good around you': [['Marcus Aurelius, Meditations 6.48', MED + 'VI']],
+  'Enough for tonight': [['Epicurus, Letter to Menoeceus 127–128, in the Stanford Encyclopedia of Philosophy', 'https://plato.stanford.edu/entries/epicurus/']],
+  'Not yet decided': [['Sextus Empiricus, Outlines of Pyrrhonism 1.26–29, in the Stanford Encyclopedia of Philosophy', 'https://plato.stanford.edu/entries/sextus-empiricus/']],
+  'Glad for them': [['Brahmavihara (Wikipedia)', 'https://en.wikipedia.org/wiki/Brahmavihara']],
+  'Just a thought': [['Levin, Hildebrandt, Lillis & Hayes 2012, Behavior Therapy', doi('10.1016/j.beth.2012.05.003')]],
+  'From a step back': [['Kross et al. 2014, Journal of Personality and Social Psychology', doi('10.1037/a0035173')]],
+  'Tomorrow’s list': [['Scullin et al. 2018, Journal of Experimental Psychology: General', doi('10.1037/xge0000374')]],
+  'Three good things': [['Seligman, Steen, Park & Peterson 2005, American Psychologist', doi('10.1037/0003-066X.60.5.410')]],
+
+  // Try tomorrow
+  'One time, one meeting': [['Ichi-go ichi-e (Wikipedia)', 'https://en.wikipedia.org/wiki/Ichi-go_ichi-e']],
+  'Worry can wait': [['McGowan & Behar 2013, Behavior Modification', doi('10.1177/0145445512455661')]],
+  'If, then': [['Valshtein, Oettingen & Gollwitzer 2020, Psychology & Health', doi('10.1080/08870446.2019.1652753')]],
+  'One small thing': [['Ekers et al. 2014, PLoS ONE', doi('10.1371/journal.pone.0100100')]],
+
+  // Read slowly
+  'Only this hour': [['Marcus Aurelius, Meditations 8.36', MED + 'VIII']],
+  'The quiet place': [['Marcus Aurelius, Meditations 4.3', MED + 'IV']],
+  'The second arrow': [['Sallatha Sutta, Samyutta Nikaya 36.6', 'https://www.accesstoinsight.org/tipitaka/sn/sn36/sn36.006.than.html']],
+  'The empty boat': [['Zhuangzi, chapter 20, translated by Herbert Giles', 'https://en.wikisource.org/wiki/Chuang_Tz%C5%AD_(Giles)/Chapter_20']],
+  'Kind to yourself': [['Kirby, Tellegen & Steindl 2017, Behavior Therapy', doi('10.1016/j.beth.2017.06.003')]],
+  'Riding the urge': [['Bowen & Marlatt 2009, Psychology of Addictive Behaviors', doi('10.1037/a0017127')]],
+};
+
+export const RESEARCH = [
+  { topic: 'Breathing', items: [
+    ['Marchant et al. 2025, Applied Psychophysiology and Biofeedback', doi('10.1007/s10484-025-09688-z'),
+      'Compared box, 4-7-8 and six-breaths-a-minute breathing in 84 people.'],
+    ['Fincham et al. 2023, Scientific Reports', doi('10.1038/s41598-023-49279-8'),
+      'A 400-person trial of slow breathing against a placebo pace.'],
+    ['Bentley et al. 2023, Brain Sciences', doi('10.3390/brainsci13121612'),
+      'A review of 58 breathing trials and what made them work.'],
+  ] },
+];

@@ -222,9 +222,14 @@ function bubbles(env) {
   };
 }
 
-export const GAMES = {
-  pond: () => canvasCard({ title: 'Still water', hint: 'touch the water' }, pond),
-  sand: () => canvasCard({ title: 'Sand garden', hint: 'drag to rake; the wind smooths it' }, sand),
-  lanterns: () => canvasCard({ title: 'Lanterns', hint: 'tap to let one go' }, lanterns),
-  bubbles: () => canvasCard({ title: 'Bubbles', hint: 'pop one, or don’t' }, bubbles),
+const DEFS = {
+  pond: [{ title: 'Still water', hint: 'touch the water' }, pond],
+  sand: [{ title: 'Sand garden', hint: 'drag to rake; the wind smooths it' }, sand],
+  lanterns: [{ title: 'Lanterns', hint: 'tap to let one go' }, lanterns],
+  bubbles: [{ title: 'Bubbles', hint: 'pop one, or don’t' }, bubbles],
 };
+
+export const GAMES = Object.fromEntries(
+  Object.entries(DEFS).map(([key, [info, setup]]) => [key, () => canvasCard(info, setup)]));
+
+export const GAME_INFO = Object.values(DEFS).map(([info]) => info);
