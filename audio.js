@@ -99,6 +99,7 @@ export function babble(ac, dest, from, to) {
 //   bed     the ambient layers; cards can silence it and keep their own notes
 //   soft    where brook bubbles are sent
 //   air     gain of a noise band the breathing card swells with each breath
+//   rustle  a noise band for a hand passing through grass: its gain and its filter
 export function graph(ac) {
   const out = ac.createGain();
   out.gain.value = 0;
@@ -139,9 +140,17 @@ export function graph(ac) {
   band(0.005, 0.19, 0.003, filter(ac, 'bandpass', 1900, 0.8), filter(ac, 'lowpass', 2500)); // a thinner trickle above it
   const air = band(0, 0, 0, filter(ac, 'highpass', 300), filter(ac, 'lowpass', 900));
 
+  // The rustle goes to the output directly, not the bed, so it still sounds
+  // while a listening card holds the bed silent. It is cut above 2400 Hz to
+  // stay out of the harsh 2.5 to 5.5 kHz range.
+  const sweep = filter(ac, 'bandpass', 800, 0.7);
+  const rustle = ac.createGain();
+  rustle.gain.value = 0;
+  noise.connect(sweep).connect(filter(ac, 'lowpass', 2400)).connect(rustle).connect(out);
+
   const soft = filter(ac, 'lowpass', 1800);
   soft.connect(bed);
-  return { master: out, bed, soft, air: air.gain };
+  return { master: out, bed, soft, air: air.gain, rustle: { gain: rustle.gain, freq: sweep.frequency } };
 }
 
 function build() {
@@ -253,6 +262,16 @@ export const sound = {
   // The breathing card calls this every frame with the orb's size, 0..1.
   breath(level) {
     if (on) parts.air.setTargetAtTime(level * 0.03, ctx.currentTime, 0.15);
+  },
+
+  // A whoosh for a hand moving through grass, at level 0..1 (the hand's
+  // speed). A faster hand is louder and a little brighter: the band's centre
+  // moves from 700 to 1500 Hz. It rises in about 0.1 s and fades in about 0.4 s.
+  swish(level) {
+    if (!on) return;
+    const t = ctx.currentTime, { gain, freq } = parts.rustle;
+    gain.setTargetAtTime(level * 0.06, t, level * 0.06 > gain.value ? 0.04 : 0.15);
+    freq.setTargetAtTime(700 + 800 * level, t, 0.1);
   },
 
   // A steady tone to hum along with, while a card wants it and sound is on.

@@ -329,18 +329,24 @@ function grass(env) {
   for (let x = -10; x < env.w + 10; x += rand(4, 8)) {
     blades.push({ x, len: rand(0.18, 0.42) * env.h, bend: 0, v: 0, phase: rand(0, 6), shade: rand(0.25, 0.6) });
   }
-  let px = null;
+  let px = null, rush = 0; // rush: how fast the hand is moving, 0..1, for the whoosh
   return {
     down(x) { px = x; },
     move(x) {
       const push = Math.max(-30, Math.min(30, x - px));
       px = x;
+      rush = Math.min(1, rush + Math.abs(push) / 60);
       for (const b of blades) {
         const d = Math.abs(b.x - x);
         if (d < 70) b.v += push * 0.05 * (1 - d / 70);
       }
     },
+    end() { env.sound.swish(0); },
     frame(ctx, dt, t) {
+      // The whoosh follows the hand: it builds while the hand moves and dies
+      // away within half a second of it stopping.
+      rush *= Math.exp(-dt * 5);
+      env.sound.swish(rush);
       ctx.lineCap = 'round';
       ctx.lineWidth = 2;
       for (const b of blades) {
