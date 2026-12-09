@@ -233,6 +233,16 @@ body {
 .card footer a { color: inherit; text-underline-offset: 3px; }
 .card footer span { text-align: center; } /* a hint that wraps stays centred */
 
+/* Give the full text stack room between the title and footer on short screens. */
+@media (max-height: 640px) {
+  .card:has(> .stage > .lines:not(.over)) {
+    gap: 0.75rem;
+    padding: calc(env(safe-area-inset-top) + 3.75rem) 1rem
+      calc(env(safe-area-inset-bottom) + 0.75rem);
+  }
+  .stage > .lines:not(.over) { gap: 0.5rem; }
+}
+
 /* ---------- games ---------- */
 
 canvas[data-play] {

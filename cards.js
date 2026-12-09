@@ -533,7 +533,7 @@ const QUESTIONS = [
     lines: [
       "Can I put “I’m having the thought that” in front of it?",
       "Does the thought feel different when I say it that way?",
-      "Is this thought useful tonight, whether or not it is true?",
+      "Is this thought helpful right now?",
       "Could I let it sit there without answering it?",
     ],
   },
