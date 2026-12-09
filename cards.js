@@ -179,7 +179,7 @@ const QUESTIONS = [
 const STOIC = [
   { title: 'What is yours', hint: 'after Epictetus', lines: [
     'Some things are up to you: your judgments and your choices. Most other things are not.',
-    'Take one worry. Which part of it is yours to do?',
+    'Take one worry. Which part is up to you?',
     'Plan to do that part. Set the rest down.',
     'Tomorrow: when something irritates you, ask “is this mine?”'] },
   { title: 'The pause', hint: 'after Epictetus', lines: [
