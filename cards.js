@@ -598,9 +598,9 @@ const STOIC = [
     hint: "after Epictetus",
     lines: [
       "A feeling arrives before you have decided anything.",
-      "Between the feeling and your reply there is a gap. It is small, and it is yours.",
+      "Between the feeling and your reply there is a gap. This gap is yours.",
       "Recall one moment today when you could have used it.",
-      "Tomorrow: once, wait a full breath before you answer.",
+      "Tomorrow: once, wait a full breath, notice the gap, then respond.",
     ],
   },
   {
@@ -609,7 +609,7 @@ const STOIC = [
     lines: [
       "Picture one small thing that could go wrong tomorrow.",
       "Now watch yourself meet it calmly.",
-      "Most of what we dread never comes. What does come, you will have met once already.",
+      "Most of what we dread never comes. What does come, you will have met before already.",
       "Tomorrow: if it happens, remember you have been here before.",
     ],
   },
@@ -619,7 +619,7 @@ const STOIC = [
     lines: [
       "See this room from the ceiling. Then the street. Then the whole town.",
       "Keep rising until the coast is a line and the houses are dust.",
-      "Your trouble is down there. It is real, and it is small.",
+      "Your trouble is down there. It is real, but it is small.",
       "Tomorrow: when the day crowds in, rise once to this height.",
     ],
   },
@@ -629,7 +629,7 @@ const STOIC = [
     lines: [
       "Think of someone or something you would miss.",
       "It was never owned, only lent, and it is here tonight.",
-      "Let that land as warmth, not fear.",
+      "Enjoy it.",
       "Tomorrow: look at it once as if for the first time.",
     ],
   },
@@ -658,8 +658,8 @@ const STOIC = [
     hint: "after Seneca",
     lines: [
       "Every plan has a quiet second half: if nothing prevents it.",
-      "You choose the aim and the effort. The outcome was never promised.",
-      "Held this way, a change is a turn in the road.",
+      "You choose the aim and the effort. The outcome is not up to you.",
+      "A change of plan is just a change. No judgment required.",
       "Tomorrow: pick one plan and add, under your breath, “if nothing prevents it.”",
     ],
   },
@@ -1124,7 +1124,9 @@ function arrival() {
         h(
           "nav",
           { class: "faint only" },
-          ...CATALOG.map((g) => h("a", { href: `./?group=${encodeURIComponent(g.key)}` }, g.key)),
+          ...CATALOG.map((g) =>
+            h("a", { href: `./?group=${encodeURIComponent(g.key)}` }, g.key),
+          ),
         ),
       ),
     ),
@@ -1186,10 +1188,19 @@ function ending(restart) {
 // title and may have hint (the footer credit) and more (an explainer link).
 export const CATALOG = [
   { group: "Games", key: "play", cards: GAMES },
-  { group: "Breathing and body", key: "breathe", cards: [...Object.values(BREATHS), HEART] },
+  {
+    group: "Breathing and body",
+    key: "breathe",
+    cards: [...Object.values(BREATHS), HEART],
+  },
   { group: "Listen", key: "listen", cards: [NOTES, ...LISTEN] },
   { group: "Ask yourself", key: "ask yourself", cards: QUESTIONS },
-  { group: "Resilience: the Stoic course", key: "resilience", cards: STOIC, ordered: true },
+  {
+    group: "Resilience: the Stoic course",
+    key: "resilience",
+    cards: STOIC,
+    ordered: true,
+  },
   { group: "Try tomorrow", key: "try tomorrow", cards: PRACTICES },
   { group: "Read slowly", key: "read slowly", cards: TEXTS },
 ];
@@ -1198,7 +1209,8 @@ export const CATALOG = [
 // One card by its title, followed by the ending: what a link on the all-cards
 // page opens. Returns null when no card has that title.
 export function single(title, restart) {
-  const { group, cards } = CATALOG.find((g) => g.cards.some((c) => c.title === title)) || {};
+  const { group, cards } =
+    CATALOG.find((g) => g.cards.some((c) => c.title === title)) || {};
   if (!group) return null;
   const c = cards.find((k) => k.title === title);
   const card = cardFor(c, cards);
@@ -1208,12 +1220,21 @@ export function single(title, restart) {
 
 // Builds the card for one catalogue entry; cards is the group it belongs to.
 function cardFor(c, cards) {
-  return c.make ? c.make()
-    : Object.values(BREATHS).includes(c) ? breath(c)
-    : cards === QUESTIONS ? text(c, "ask yourself", QUESTION_GAP)
-    : cards === STOIC ? text(c, `resilience · ${STOIC.indexOf(c) + 1} of ${STOIC.length}`, QUESTION_GAP)
-    : cards === PRACTICES ? text(c, "try tomorrow", QUESTION_GAP)
-    : text(c);
+  return c.make
+    ? c.make()
+    : Object.values(BREATHS).includes(c)
+      ? breath(c)
+      : cards === QUESTIONS
+        ? text(c, "ask yourself", QUESTION_GAP)
+        : cards === STOIC
+          ? text(
+              c,
+              `resilience · ${STOIC.indexOf(c) + 1} of ${STOIC.length}`,
+              QUESTION_GAP,
+            )
+          : cards === PRACTICES
+            ? text(c, "try tomorrow", QUESTION_GAP)
+            : text(c);
 }
 
 // Up to nine cards from one group, then the ending: what a group link on the
@@ -1224,8 +1245,12 @@ function cardFor(c, cards) {
 export function only(key, restart) {
   const group = CATALOG.find((g) => g.key === key);
   if (!group) return null;
-  const order = new Map(group.cards.map((c, i) => [c, (c.early ? 0 : 100) + i]));
-  const chosen = [...group.cards].sort(() => Math.random() - 0.5).slice(0, 9)
+  const order = new Map(
+    group.cards.map((c, i) => [c, (c.early ? 0 : 100) + i]),
+  );
+  const chosen = [...group.cards]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 9)
     .sort((a, b) => order.get(a) - order.get(b));
   return [...chosen.map((c) => cardFor(c, group.cards)), ending(restart)];
 }
