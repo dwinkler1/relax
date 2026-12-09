@@ -28,6 +28,18 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Stars behind every card. app.js sets --stars from the sky colour, so they
+   fade in over a few seconds as the feed moves toward night. */
+#stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--stars, 0); transition: opacity 3s ease; }
+#stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff8ec;
+  box-shadow: 0 0 4px 1px rgba(255, 244, 224, 0.5);
+  animation: glow ease-in-out infinite alternate;
+}
+@keyframes glow { from { opacity: 0.25; } to { opacity: 0.9; } }
+
 #feed {
   position: fixed;
   inset: 0;
@@ -277,6 +289,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   :root { --move: 350ms; }
   .next { animation: none; }
+  #stars i { animation: none; opacity: 0.6; } /* steady stars */
 }
 
 /* ---------- arrival links ---------- */

@@ -1,7 +1,7 @@
 // Offline support. Bump CACHE when the file list changes so old caches are dropped.
 // Install fetches every file past the browser's HTTP cache, so a new version
 // never mixes old and new modules.
-const CACHE = 'dusk-v20';
+const CACHE = 'dusk-v19';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'dom.js', 'cards.js', 'games.js', 'audio.js',
   'cards.html', 'references.html', 'pages.js', 'references.js',
