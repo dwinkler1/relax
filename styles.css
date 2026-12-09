@@ -60,6 +60,7 @@ body {
 .card.active { opacity: 1; }
 
 .card header { text-align: center; }
+.sub { margin: 0.5rem 0 0; font-size: 0.9rem; opacity: 0.75; } /* an instruction that stays for the whole card */
 
 .kicker {
   margin: 0 0 0.5rem;
@@ -139,7 +140,7 @@ body {
 
 /* ---------- breathing ---------- */
 
-.breath { display: grid; justify-items: center; gap: 2rem; }
+.breath { display: grid; justify-items: center; gap: clamp(1rem, 3.5vh, 2rem); } /* tighter on short phones */
 .halo {
   position: relative;
   width: min(62vw, 38vh, 17rem);

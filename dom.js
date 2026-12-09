@@ -20,9 +20,10 @@ export function rgba(hex, a) {
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 // The frame every card shares: kicker and title, a stage, and a footer hint.
-export function shell({ kicker, title, hint = '' }, stage) {
+// sub is an instruction that stays under the title for the whole card.
+export function shell({ kicker, title, hint = '', sub }, stage) {
   return h('section', { class: 'card' },
-    h('header', {}, h('p', { class: 'kicker' }, kicker), h('h2', {}, title)),
+    h('header', {}, h('p', { class: 'kicker' }, kicker), h('h2', {}, title), ...(sub ? [h('p', { class: 'sub' }, sub)] : [])),
     h('div', { class: 'stage' }, stage),
     h('footer', {}, h('span', {}, hint),
       h('button', { class: 'next', type: 'button', 'aria-label': 'Next card', 'data-next': '' }, '↓')));

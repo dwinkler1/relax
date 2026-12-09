@@ -10,30 +10,29 @@ import { GAMES, canvasCard } from './games.js';
 // Each phase: [label, seconds, orb scale from, orb scale to]. Optional fields:
 // kicker replaces "breathe"; lines shows one sentence per full cycle; hum plays
 // a steady tone to hum along with; air: false turns off the breath sound.
-// Every card waits LEAD seconds before its first phase, with the orb still and
-// intro (a summary of the pattern) in place of the phase label, so the
-// exercise can be understood before it starts. Without intro the first phase's
-// label is shown; lead overrides the wait.
+// intro is the instruction: it sits under the title for the whole card. Every
+// card waits LEAD seconds before its first phase, with the orb still, so the
+// instruction can be read first; lead overrides the wait.
 const LEAD = 3;
 const SMALL = 0.55;
-const SKIP_HOLD = ' · skip the hold if it is uncomfortable';
+const SKIP_HOLD = 'skip the hold if it is uncomfortable';
 const BREATHS = {
-  box: { title: 'Box breath', intro: 'four counts each side', hint: 'four counts each side' + SKIP_HOLD, phases: [
+  box: { title: 'Box breath', intro: 'four counts each side', hint: SKIP_HOLD, phases: [
     ['breathe in', 4, SMALL, 1], ['hold', 4, 1, 1], ['breathe out', 4, 1, SMALL], ['rest', 4, SMALL, SMALL]] },
-  even: { title: 'Even breath', intro: 'five in, five out', hint: 'five in, five out', phases: [
+  even: { title: 'Even breath', intro: 'five in, five out', phases: [
     ['breathe in', 5, SMALL, 1], ['breathe out', 5, 1, SMALL]] },
   sigh: { title: 'Double-inhale sigh', intro: 'two breaths in, one long breath out', hint: 'keep it gentle · if you feel light-headed, breathe normally', phases: [
     ['breathe in', 3, SMALL, 0.88], ['sip a little more air', 1, 0.88, 1], ['long breath out', 6, 1, SMALL]] },
   // Each instruction stands still for 1 s before its 5 s count begins, so it
   // can be read first; with the 2 s lead, the first one gets 3 s.
-  tense: { title: 'Tense and let go', kicker: 'body', air: false, lead: 2,
+  tense: { title: 'Tense and let go', kicker: 'body', air: false, lead: 2, intro: 'tense for five seconds, then let go',
     hint: 'about half strength · skip any part that hurts', phases: [
     ['make two fists', 1, 1, 1], ['make two fists', 5, 1, 0.6], ['let go', 15, 0.6, 1],
     ['lift your shoulders', 1, 1, 1], ['lift your shoulders', 5, 1, 0.6], ['let go', 15, 0.6, 1],
     ['scrunch your face', 1, 1, 1], ['scrunch your face', 5, 1, 0.6], ['let go', 15, 0.6, 1]] },
-  long: { title: 'Long exhale', intro: 'four in, six out', hint: 'four in, six out', phases: [
+  long: { title: 'Long exhale', intro: 'four in, six out', phases: [
     ['breathe in', 4, SMALL, 1], ['let it go', 6, 1, SMALL]] },
-  '478': { title: 'Four, seven, eight', intro: 'in four, hold seven, out eight', hint: 'in four, hold seven, out eight' + SKIP_HOLD, phases: [
+  '478': { title: 'Four, seven, eight', intro: 'in four, hold seven, out eight', hint: SKIP_HOLD, phases: [
     ['breathe in', 4, SMALL, 1], ['hold', 7, 1, 1], ['breathe out', 8, 1, SMALL]] },
   hum: { title: 'Hum along', hum: true, intro: 'breathe in, then hum the breath out', hint: 'hum only as long as is comfortable', phases: [
     ['in through the nose', 4, SMALL, 1], ['hum out', 8, 1, SMALL]] },
@@ -53,7 +52,7 @@ function breath({ title, hint, phases, kicker = 'breathe', lines, hum, air = tru
   const orb = h('div', { class: 'orb' });
   const label = h('div', { class: 'phase' });
   const say = h('p', { class: 'say' });
-  const el = shell({ kicker, title, hint },
+  const el = shell({ kicker, title, hint, sub: intro },
     h('div', { class: 'breath' }, h('div', { class: 'halo' }, orb), label, ...(lines ? [say] : [])));
   let raf, t0, shown, said;
 
@@ -68,7 +67,9 @@ function breath({ title, hint, phases, kicker = 'breathe', lines, hum, air = tru
     const scale = from + (to - from) * p;
     orb.style.transform = `scale(${scale})`;
     if (air) sound.breath((scale - SMALL) / (1 - SMALL)); // a soft rush of air that follows the orb
-    const words = since < lead && intro ? intro : text;
+    // During the wait a card that opens on a still phase shows that phase's
+    // instruction; one that opens on a breath shows "ready", so nobody starts early.
+    const words = since < lead && phases[0][2] !== phases[0][3] ? 'ready' : text;
     if (shown !== words) { // fade only when the words change, not on every phase
       shown = words;
       label.textContent = words;
