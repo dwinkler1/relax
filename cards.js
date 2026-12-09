@@ -354,7 +354,7 @@ const STOIC = [
     'Some things are up to you: your judgments and your choices. Most other things are not.',
     'Take one worry. Which part is up to you?',
     'Plan to do that part. Set the rest down.',
-    'Tomorrow: when something irritates you, ask “is this mine?”'] },
+    'Tomorrow: when something irritates you, ask “is this up to me?”'] },
   { title: 'The pause', hint: 'after Epictetus', lines: [
     'A feeling arrives before you have decided anything.',
     'Between the feeling and your reply there is a gap. It is small, and it is yours.',
