@@ -1124,7 +1124,6 @@ function arrival() {
         h(
           "nav",
           { class: "faint only" },
-          h("span", {}, "or only:"),
           ...CATALOG.map((g) => h("a", { href: `./?group=${encodeURIComponent(g.key)}` }, g.key)),
         ),
       ),
