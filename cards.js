@@ -1121,6 +1121,12 @@ function arrival() {
           " · ",
           h("a", { href: "references.html" }, "references"),
         ),
+        h(
+          "nav",
+          { class: "faint only" },
+          h("span", {}, "or only:"),
+          ...CATALOG.map((g) => h("a", { href: `./?group=${encodeURIComponent(g.key)}` }, g.key)),
+        ),
       ),
     ),
     h(
@@ -1180,14 +1186,15 @@ function ending(restart) {
 // Every card by group, for the index and references pages. Each entry has a
 // title and may have hint (the footer credit) and more (an explainer link).
 export const CATALOG = [
-  { group: "Games", cards: GAMES },
-  { group: "Breathing and body", cards: [...Object.values(BREATHS), HEART] },
-  { group: "Listen", cards: [NOTES, ...LISTEN] },
-  { group: "Ask yourself", cards: QUESTIONS },
-  { group: "Resilience: the Stoic course", cards: STOIC, ordered: true },
-  { group: "Try tomorrow", cards: PRACTICES },
-  { group: "Read slowly", cards: TEXTS },
+  { group: "Games", key: "play", cards: GAMES },
+  { group: "Breathing and body", key: "breathe", cards: [...Object.values(BREATHS), HEART] },
+  { group: "Listen", key: "listen", cards: [NOTES, ...LISTEN] },
+  { group: "Ask yourself", key: "ask yourself", cards: QUESTIONS },
+  { group: "Resilience: the Stoic course", key: "resilience", cards: STOIC, ordered: true },
+  { group: "Try tomorrow", key: "try tomorrow", cards: PRACTICES },
+  { group: "Read slowly", key: "read slowly", cards: TEXTS },
 ];
+// key is the group's name on the front page and in its link (./?group=key).
 
 // One card by its title, followed by the ending: what a link on the all-cards
 // page opens. Returns null when no card has that title.
@@ -1195,14 +1202,33 @@ export function single(title, restart) {
   const { group, cards } = CATALOG.find((g) => g.cards.some((c) => c.title === title)) || {};
   if (!group) return null;
   const c = cards.find((k) => k.title === title);
-  const card = c.make ? c.make()
+  const card = cardFor(c, cards);
+  card.sky = c.early ? 1 : 4; // light sky for the games drawn for one, dusk for the rest
+  return [card, ending(restart)];
+}
+
+// Builds the card for one catalogue entry; cards is the group it belongs to.
+function cardFor(c, cards) {
+  return c.make ? c.make()
     : Object.values(BREATHS).includes(c) ? breath(c)
     : cards === QUESTIONS ? text(c, "ask yourself", QUESTION_GAP)
     : cards === STOIC ? text(c, `resilience · ${STOIC.indexOf(c) + 1} of ${STOIC.length}`, QUESTION_GAP)
     : cards === PRACTICES ? text(c, "try tomorrow", QUESTION_GAP)
     : text(c);
-  card.sky = c.early ? 1 : 4; // light sky for the games drawn for one, dusk for the rest
-  return [card, ending(restart)];
+}
+
+// Up to nine cards from one group, then the ending: what a group link on the
+// front page opens. A group with more than nine gives a random nine. The
+// cards keep their catalogue order, except that games drawn for a light sky
+// come first, because the sky darkens from the first card to the last.
+// Returns null when no group has that key.
+export function only(key, restart) {
+  const group = CATALOG.find((g) => g.key === key);
+  if (!group) return null;
+  const order = new Map(group.cards.map((c, i) => [c, (c.early ? 0 : 100) + i]));
+  const chosen = [...group.cards].sort(() => Math.random() - 0.5).slice(0, 9)
+    .sort((a, b) => order.get(a) - order.get(b));
+  return [...chosen.map((c) => cardFor(c, group.cards)), ending(restart)];
 }
 
 // ---------- session ----------

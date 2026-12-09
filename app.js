@@ -1,7 +1,7 @@
 // Feed engine: one card per screen, a slow glide between cards, and a session
 // that ends. Native scroll-snap is not used because its speed cannot be set.
 
-import { makeSession, single } from './cards.js';
+import { makeSession, single, only } from './cards.js';
 import { sound } from './audio.js';
 
 // Sky colours from late afternoon to night; cards are spread across them in order.
@@ -58,9 +58,12 @@ function build() {
   cards.forEach((c) => c.stop());
   // A link from the all-cards page (?card=Title) opens that one card; "again"
   // on the ending then starts an ordinary session.
-  const want = new URLSearchParams(location.search).get('card');
-  if (want) history.replaceState(null, '', location.pathname);
-  cards = (want && single(want, build)) || makeSession(build);
+  // A group link on the front page (?group=key) opens up to nine cards from
+  // that group.
+  const query = new URLSearchParams(location.search);
+  const want = query.get('card'), group = query.get('group');
+  if (want || group) history.replaceState(null, '', location.pathname);
+  cards = (want && single(want, build)) || (group && only(group, build)) || makeSession(build);
   track.classList.add('dragging'); // jump to the top without a glide
   track.replaceChildren(...cards.map((c) => c.el));
   dots.replaceChildren(...cards.map(() => document.createElement('i')));

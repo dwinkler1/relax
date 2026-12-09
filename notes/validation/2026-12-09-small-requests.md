@@ -43,3 +43,7 @@ A linked card opens alone, followed by the ending; "begin again" there starts an
 | Lessons | None |
 
 Five evening-only lines were then reworded so they read the same at any hour: "Carry it with you from here", "the whole town" with "the houses are dust", "without scolding, and rest", "Worries feel urgent in the moment. Most of them can wait", and the hint "CBT: write it down". "Well before bed" stays: it is advice about when to schedule worry time and holds at any hour.
+
+## Group links on the front page
+
+The front page lists the seven groups after "or only:". A link opens `./?group=key`: up to nine cards from that group, then the ending. Cards built per group against the group's size: play 9 of 18, breathe 9 of 9, listen 4 of 4, ask yourself 9 of 14, resilience 9 of 11, try tomorrow 4 of 4, read slowly 9 of 12; no title repeated within a session. An unknown key opens an ordinary session. The front page fits at 320x568 (content 338 px in a 375 px stage). Not checked: playing a whole group session through.
