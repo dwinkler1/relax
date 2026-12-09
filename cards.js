@@ -3,7 +3,7 @@
 
 import { h, pick, rgba, shell } from './dom.js';
 import { sound } from './audio.js';
-import { GAMES, GAME_INFO, canvasCard } from './games.js';
+import { GAMES, canvasCard } from './games.js';
 
 // ---------- breathing and body ----------
 
@@ -655,7 +655,7 @@ function ending(restart) {
 // Every card by group, for the index and references pages. Each entry has a
 // title and may have hint (the footer credit) and more (an explainer link).
 export const CATALOG = [
-  { group: 'Games', cards: GAME_INFO },
+  { group: 'Games', cards: GAMES },
   { group: 'Breathing and body', cards: [...Object.values(BREATHS), HEART] },
   { group: 'Listen', cards: [NOTES, ...LISTEN] },
   { group: 'Ask yourself', cards: QUESTIONS },
@@ -667,8 +667,9 @@ export const CATALOG = [
 // ---------- session ----------
 
 // Nine cards that get calmer: play and plain breathing while the sky is light,
-// then looking inward, then the day's Stoic practice, then rest. The second
-// play slot can be a game, the note toy or the hand-on-heart card. The last
+// then looking inward, then the day's Stoic practice, then rest. The first
+// play slot draws from the games made for a light sky; the second from the
+// rest, the note toy and the hand-on-heart card. The last
 // slot before the end is a practice about one time in four, a listening card
 // about one time in five, and otherwise a text meditation.
 export function makeSession(restart) {
@@ -677,14 +678,12 @@ export function makeSession(restart) {
   const closing = r < 0.25 ? text(fresh(PRACTICES, 'practices'), 'try tomorrow', QUESTION_GAP)
     : r < 0.45 ? fresh(LISTEN, 'listen').make()
     : text(fresh(TEXTS, 'texts'));
-  const secondPlay = fresh([
-    { title: 'Still water', make: GAMES.pond }, { title: 'Lanterns', make: GAMES.lanterns }, NOTES, HEART], 'play2');
   return [
     arrival(),
-    GAMES[pick(['bubbles', 'sand'])](),
+    fresh(GAMES.filter((g) => g.early), 'play1').make(),
     breath(fresh(EARLY_BREATHS, 'breath1')),
     text(fresh(QUESTIONS, 'questions'), 'ask yourself', QUESTION_GAP),
-    secondPlay.make(),
+    fresh([...GAMES.filter((g) => !g.early), NOTES, HEART], 'play2').make(),
     breath(fresh(LATE_BREATHS, 'breath2')),
     text(STOIC[step], `resilience · ${step + 1} of ${STOIC.length}`, QUESTION_GAP),
     closing,

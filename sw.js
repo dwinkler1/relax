@@ -1,5 +1,7 @@
 // Offline support. Bump CACHE when the file list changes so old caches are dropped.
-const CACHE = 'dusk-v3';
+// Install fetches every file past the browser's HTTP cache, so a new version
+// never mixes old and new modules.
+const CACHE = 'dusk-v4';
 const ASSETS = [
   './', 'index.html', 'styles.css', 'app.js', 'dom.js', 'cards.js', 'games.js', 'audio.js',
   'cards.html', 'references.html', 'pages.js', 'references.js',
@@ -7,7 +9,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
